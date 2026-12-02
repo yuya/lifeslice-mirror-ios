@@ -265,7 +265,9 @@ struct GalleryView: View {
                 .foregroundStyle(.secondary)
             Text(L("まだ 1 枚もありません"))
                 .font(.headline)
-            Text(L("いつもどおり鏡として使ってください。\n止まった瞬間の前後から、こっそり 1 コマもらいます。"))
+            Text(CaptureConsent.isGranted
+                 ? L("いつもどおり鏡として使ってください。\n止まった瞬間の前後から、自動で 1 コマ撮って残します。")
+                 : L("自動撮影は使っていません。\n設定の「しくみを読んで自動撮影を使う」から始められます。"))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)

@@ -10,6 +10,7 @@ import UIKit
 ///   （アプリ内で一覧やリールを開いただけでは立ち去り扱いにしない）
 /// - 鏡が見えなくなったらバッファは必ず捨てる（映像は溜め込まない）
 /// - 「次に撮るまでの間隔」は鏡が見えている間だけ進む
+/// - 自動撮影に同意するまでは何も撮らない。初回の説明に答えるまではカメラも動かさない（CaptureConsent）
 @MainActor
 final class SliceDirector: ObservableObject {
     let engine = CameraEngine()
@@ -19,6 +20,19 @@ final class SliceDirector: ObservableObject {
     /// 直近に保存されたスライス（「＋1」の合図用）。
     @Published private(set) var lastSaved: Slice?
     @Published private(set) var savedTick = 0
+    /// いま映像をバッファに入れていて、自動で撮る状態か（「自動撮影オン」の合図用）。
+    @Published private(set) var isCollecting = false
+    /// 鏡に戻ったときに出すお知らせ（立ち去りスライスや、ロック中の鏡で撮ったぶんの取り込み）。
+    @Published private(set) var notice: Notice?
+
+    struct Notice: Identifiable, Equatable {
+        let id = UUID()
+        let text: String
+    }
+
+    func dismissNotice() {
+        notice = nil
+    }
     /// 一覧・リール・設定を閉じて鏡の画面に戻す合図（増えるたびに戻す）
     @Published private(set) var returnToMirrorTick = 0
 
@@ -86,8 +100,15 @@ final class SliceDirector: ObservableObject {
         reconcile()
     }
 
+    /// 初回の説明に答えた／同意を変えたあとに呼ぶ。
+    func consentChanged() {
+        CaptureConsent.syncLockedCapture()
+        reconcile()
+    }
+
     private func reconcile() {
-        if sceneActive && mirrorVisible {
+        // 初回の説明に答えるまでは、カメラ自体を動かさない
+        if sceneActive && mirrorVisible && CaptureConsent.isAnswered {
             becomeActive()
         } else {
             // 立ち去りスライスは、アプリ自体がバックグラウンドへ行くときだけ
@@ -101,10 +122,14 @@ final class SliceDirector: ObservableObject {
         slicesThisSession = 0
         // 抽選は「後」の秒数が過ぎてから行うので、前後ぶん＋余裕を持っておく。
         engine.buffer.keepSeconds = max(Prefs.preWindow + Prefs.postWindow + 1.5, 6.0)
-        engine.slicingEnabled = Prefs.slicing
+        // 同意していない／スライスを集めないときは、バッファにも入れない（ただの鏡）
+        let collecting = Prefs.collecting
+        engine.slicingEnabled = collecting
+        isCollecting = collecting
         engine.start()
+        showPendingDriftNotice()
         // スライスを集めないときは、静止検知も動かさない（ただの鏡）
-        guard Prefs.slicing else { return }
+        guard collecting else { return }
         detector.sensitivity = StillnessDetector.Sensitivity(rawValue: Prefs.sensitivity) ?? .normal
         detector.start()
     }
@@ -113,6 +138,7 @@ final class SliceDirector: ObservableObject {
     private func resignActive(leavingApp: Bool) {
         guard let startedAt = sessionStartedAt else { return }
         sessionStartedAt = nil
+        isCollecting = false
         detector.stop()
 
         // 抽選待ちのものは、いま手元にあるコマの範囲で確定させる。
@@ -123,11 +149,14 @@ final class SliceDirector: ObservableObject {
         // 通知センターを覗いただけ、のような出入りで増えすぎないよう 1 分に 1 枚まで。
         let now = CACurrentMediaTime()
         let lingered = now - startedAt
-        if leavingApp, Prefs.slicing, Prefs.driftSlice, slicesThisSession == 0, lingered > 1.5, now - lastDriftAt > 60, !engine.isFrozen {
+        if leavingApp, Prefs.collecting, Prefs.driftSlice, slicesThisSession == 0, lingered > 1.5, now - lastDriftAt > 60, !engine.isFrozen {
             let candidates = engine.buffer.driftCandidates()
             if !candidates.isEmpty {
                 lastDriftAt = now
                 slicesThisSession += 1
+                // 離れる瞬間の合図。アプリを覆う黒い幕（アプリスイッチャーに映る）にひとこと出す。
+                // 保存の確定は次に開いたときのお知らせでも伝える（showPendingDriftNotice）。
+                PrivacyShield.showNote(L("離れるときの 1 枚を残しました"))
                 choose(from: candidates) { [weak self] frame in
                     self?.save(frame: frame, source: .drift, offset: nil, date: Date())
                 }
@@ -143,7 +172,7 @@ final class SliceDirector: ObservableObject {
     // MARK: 撮る
 
     private func handleStill() {
-        guard Prefs.slicing, Prefs.autoSlice, sessionStartedAt != nil, !engine.isFrozen else { return }
+        guard Prefs.collecting, Prefs.autoSlice, sessionStartedAt != nil, !engine.isFrozen else { return }
         guard engine.faceVisible, !engine.tooDark else { return }
         let now = CACurrentMediaTime()
         guard now - lastAutoAt >= Prefs.cooldown else { return }
@@ -203,6 +232,22 @@ final class SliceDirector: ObservableObject {
         guard let slice = store.add(jpeg: frame.jpeg, date: date, source: source, offset: offset) else { return }
         lastSaved = slice
         savedTick += 1
+        if source == .drift {
+            // 離れる途中で保存されるので、画面の合図は見えない。次に鏡へ戻ったときに知らせる。
+            let ud = UserDefaults.standard
+            ud.set(ud.integer(forKey: Prefs.Key.pendingDriftNotice) + 1, forKey: Prefs.Key.pendingDriftNotice)
+        }
+    }
+
+    /// まだ知らせていない立ち去りスライスがあれば、お知らせを出す（アプリを終了されていても次回出る）。
+    private func showPendingDriftNotice() {
+        let ud = UserDefaults.standard
+        let count = ud.integer(forKey: Prefs.Key.pendingDriftNotice)
+        guard count > 0 else { return }
+        ud.removeObject(forKey: Prefs.Key.pendingDriftNotice)
+        notice = Notice(text: count == 1
+                        ? L("前回アプリを離れるときに 1 枚残しました")
+                        : L("前回までにアプリを離れるときに %d 枚残しました", count))
     }
 
     // MARK: ロック中に撮ったぶんの取り込み
@@ -222,21 +267,35 @@ final class SliceDirector: ObservableObject {
     }
 
     private func ingestLockedSession(at url: URL) async {
-        importLockedContent(at: url)
+        // 初回の説明にまだ答えていなければ、触らずに残しておく（答えたあと、次の起動で扱う）
+        guard CaptureConsent.isAnswered else { return }
+        // 同意していない間に撮られたもの（同意の仕組みを入れる前の版など）は取り込まずに捨てる
+        if CaptureConsent.isGranted {
+            let count = importLockedContent(at: url)
+            if count > 0 {
+                notice = Notice(text: L("ロック中の鏡で撮った %d 枚を取り込みました", count))
+            }
+        }
         try? await LockedCameraCaptureManager.shared.invalidateSessionContent(at: url)
     }
 
-    private func importLockedContent(at directory: URL) {
+    /// 取り込んだ枚数を返す。
+    @discardableResult
+    private func importLockedContent(at directory: URL) -> Int {
         let files = (try? FileManager.default.contentsOfDirectory(at: directory,
                                                                   includingPropertiesForKeys: [.creationDateKey])) ?? []
+        var imported = 0
         for file in files where file.pathExtension.lowercased() == "jpg" {
             guard let data = try? Data(contentsOf: file) else { continue }
             let created = (try? file.resourceValues(forKeys: [.creationDateKey]))?.creationDate ?? Date()
             // ファイル名は "<UUID>_<offset>.jpg"
             let parts = file.deletingPathExtension().lastPathComponent.split(separator: "_")
             let offset = parts.count > 1 ? Double(parts[1]) : nil
-            _ = store.add(jpeg: data, date: created, source: .locked, offset: offset)
+            if store.add(jpeg: data, date: created, source: .locked, offset: offset) != nil {
+                imported += 1
+            }
         }
+        return imported
     }
 
     // MARK: デバッグ

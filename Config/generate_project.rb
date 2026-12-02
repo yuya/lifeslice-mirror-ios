@@ -76,7 +76,7 @@ common = {
 }
 
 # 既定（英語）。日本語は Config/Localization/ja.lproj/InfoPlist.strings
-camera_reason = 'The camera is used to work as a mirror and to keep one surprise frame.'
+camera_reason = 'The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.'
 photos_reason = 'Used to save slices and exported reels to the LifeSlice Mirror album.'
 
 per_target = {
