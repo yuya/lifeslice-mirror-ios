@@ -49,6 +49,7 @@
 		D2DCD5D5C57454642F3A9AA5 /* StillnessDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBC0BE39C7C2A6559C681A30 /* StillnessDetector.swift */; };
 		D56D9737673F406F94579A7B /* MirrorLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC028F9A8C1209232E204078 /* MirrorLaunch.swift */; };
 		D939E5228001B2818311EBB5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB47FEBF8015DDBD25C43121 /* SettingsView.swift */; };
+		A289D4C016A3C1D88AAA6FD2 /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1949C044DEEF3ED228D36DE8 /* ConsentView.swift */; };
 		E2DA3A8CAEDF13C18933E5A8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4C13825461CBC1155FC98E8C /* Localizable.strings */; };
 		E408A572D55EDB0929CE2364 /* MirrorMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2881EB5C177A872A01CBA76E /* MirrorMark.swift */; };
 		E79B524BD99584106905A4A7 /* MirrorCaptureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */; };
@@ -145,6 +146,7 @@
 		F48AE1C1419306E0F18D00C7 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		F7396DE976AA7F384EEECE38 /* ReelArchive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReelArchive.swift; sourceTree = "<group>"; };
 		FB47FEBF8015DDBD25C43121 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		1949C044DEEF3ED228D36DE8 /* ConsentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
 		FCD651B4D2974195C0375642 /* LifeSliceMirror.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeSliceMirror.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -186,6 +188,7 @@
 		49F9D99DB7B2564276179E8C /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				1949C044DEEF3ED228D36DE8 /* ConsentView.swift */,
 				F1032CC555B44C598D76BF36 /* GalleryView.swift */,
 				5CEED1F280949E44BB29C0A5 /* MirrorView.swift */,
 				BE37AF601ECCFC3C162D4125 /* ReelHistoryView.swift */,
@@ -497,6 +500,7 @@
 				6743261481FBCF7240710F7C /* ReelHistoryView.swift in Sources */,
 				496B17FA8BF316EBD93B0D9E /* ReelStudioView.swift in Sources */,
 				D939E5228001B2818311EBB5 /* SettingsView.swift in Sources */,
+				A289D4C016A3C1D88AAA6FD2 /* ConsentView.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -566,7 +570,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to work as a mirror and to keep one surprise frame.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -681,7 +685,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Capture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to work as a mirror and to keep one surprise frame.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0;
@@ -710,7 +714,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to work as a mirror and to keep one surprise frame.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
@@ -817,7 +821,7 @@
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Capture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
-				INFOPLIST_KEY_NSCameraUsageDescription = "The camera is used to work as a mirror and to keep one surprise frame.";
+				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
 				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
 				MARKETING_VERSION = 1.0;

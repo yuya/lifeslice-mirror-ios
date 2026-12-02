@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "LifeSlice";
-"NSCameraUsageDescription" = "鏡として映すため、そして不意打ちの 1 コマを残すためにカメラを使います。";
+"NSCameraUsageDescription" = "鏡として映すためにカメラを使います。自動撮影に同意したときは、鏡を見ている間に自動で写真を撮って残します。";
 "NSPhotoLibraryUsageDescription" = "スライスや書き出したリールを「LifeSlice Mirror」アルバムに保存するために使います。";
 "NSPhotoLibraryAddUsageDescription" = "スライスや書き出したリールを「LifeSlice Mirror」アルバムに保存するために使います。";

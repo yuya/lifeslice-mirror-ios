@@ -9,7 +9,9 @@ struct MirrorView: View {
     @EnvironmentObject private var store: SliceStore
     @EnvironmentObject private var reels: ReelArchive
 
+    /// オンのときは振動だけ止める。白く光る合図と「+1」、「自動撮影オン」は消せない（2.5.14）。
     @AppStorage(Prefs.Key.quietMode) private var quietMode = false
+    @AppStorage(Prefs.Key.consentAnswered) private var consentAnswered = false
     @AppStorage(Prefs.Key.backgroundBlur) private var backgroundBlur = false
     @AppStorage(Prefs.Key.wideView) private var wideView = false
     @Environment(\.scenePhase) private var scenePhase
@@ -59,6 +61,29 @@ struct MirrorView: View {
                 .transition(.opacity)
             }
 
+            // 撮影中の合図とお知らせ。上の帯を隠していても必ず出す。
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    if showsRecordingBadge {
+                        RecordingBadge()
+                            .transition(.opacity)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .frame(height: 48)
+                .allowsHitTesting(false)
+                if let notice = director.notice {
+                    noticeBanner(notice)
+                        .frame(maxWidth: .infinity)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                }
+                Spacer()
+            }
+            .padding(.horizontal, 18)
+            .padding(.top, 6)
+            .animation(.easeOut(duration: 0.25), value: showsRecordingBadge)
+            .animation(.spring(duration: 0.35), value: director.notice)
+
             // 撮れた合図。Photo Booth のように一瞬だけ画面を白くする。
             Color.white
                 .opacity(flash ? 1 : 0)
@@ -71,8 +96,8 @@ struct MirrorView: View {
         .onCameraCaptureEvent { event in
             if event.phase == .ended { togglePause() }
         }
+        // 撮れた合図（白く光る＋「+1」）。設定では消せない。振動だけは「撮れたときに振動しない」で止められる。
         .onChange(of: director.savedTick) { _, _ in
-            guard !quietMode else { return }
             flash = true
             Task {
                 try? await Task.sleep(nanoseconds: 70_000_000)
@@ -101,6 +126,22 @@ struct MirrorView: View {
         // アプリを離れている間は画面の明るさを元に戻し、戻ってきたら点け直す
         .onChange(of: scenePhase) { _, phase in ScreenLight.set(on: lightOn && phase == .active) }
         .onDisappear { ScreenLight.set(on: false) }
+        // 初回：自動撮影のしくみを説明して同意をもらう。答えるまでカメラは動かさない（SliceDirector.reconcile）。
+        .fullScreenCover(isPresented: Binding(get: { !consentAnswered }, set: { _ in })) {
+            ConsentView { agreed in
+                if agreed { CaptureConsent.grant() } else { CaptureConsent.withdraw() }
+                consentAnswered = true
+                director.consentChanged()
+            }
+            .interactiveDismissDisabled()
+            .fontDesign(.rounded)
+        }
+        // お知らせは数秒で消す
+        .task(id: director.notice?.id) {
+            guard director.notice != nil else { return }
+            try? await Task.sleep(nanoseconds: 5_000_000_000)
+            if !Task.isCancelled { director.dismissNotice() }
+        }
         .fullScreenCover(isPresented: $showGallery, onDismiss: { director.setMirrorVisible(true) }) {
             GalleryView()
                 .environmentObject(director)
@@ -236,12 +277,20 @@ struct MirrorView: View {
 
     // MARK: 上
 
+    /// 「自動撮影オン」を出すか。映像をバッファに入れている間（＝自動で撮りうる間）はずっと出す。
+    private var showsRecordingBadge: Bool {
+        director.isCollecting && !engine.isFrozen && engine.authorization == .authorized && engine.hasCamera
+    }
+
     private var topBar: some View {
         HStack {
+            // 撮影中は同じ場所に「自動撮影オン」が出るので、名前は隠す
             Text("LifeSlice Mirror")
                 .font(.system(size: 15, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white.opacity(0.9))
                 .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
+                .opacity(showsRecordingBadge ? 0 : 1)
+                .accessibilityHidden(showsRecordingBadge)
             Spacer()
             ToolButton(symbol: "aspectratio", text: "4:3", isOn: wideView) {
                 wideView.toggle()
@@ -268,6 +317,25 @@ struct MirrorView: View {
         }
         .padding(.horizontal, 18)
         .padding(.top, 6)
+    }
+
+    /// 立ち去りスライスや、ロック中の鏡で撮ったぶんのお知らせ。タップで一覧へ。
+    private func noticeBanner(_ notice: SliceDirector.Notice) -> some View {
+        Button {
+            director.dismissNotice()
+            director.setMirrorVisible(false)
+            showGallery = true
+        } label: {
+            Label(notice.text, systemImage: "camera.fill")
+                .font(.subheadline.weight(.bold))
+                .foregroundStyle(.white)
+                .multilineTextAlignment(.leading)
+                .padding(.horizontal, 16)
+                .padding(.vertical, 11)
+                .glassCapsule()
+        }
+        .buttonStyle(.plain)
+        .accessibilityHint(L("スライス一覧をひらきます"))
     }
 
     private func statusCapsule(_ text: String, symbol: String) -> some View {
