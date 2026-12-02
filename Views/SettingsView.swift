@@ -20,6 +20,12 @@ struct SettingsView: View {
     @AppStorage(Prefs.Key.language) private var language = "system"
 
     @AppStorage(Prefs.Key.slicing) private var slicing = true
+    /// 自動撮影に同意した時刻（0 なら未同意）
+    @AppStorage(Prefs.Key.consentGrantedAt) private var consentGrantedAt = 0.0
+    @State private var showConsent = false
+    @State private var confirmWithdraw = false
+
+    private var consented: Bool { consentGrantedAt > 0 }
 
     @State private var photosDenied = false
     // 全削除は 2 段階で確認する（ダイアログ → 文字を打って確定）
@@ -45,15 +51,26 @@ struct SettingsView: View {
     var body: some View {
         NavigationStack {
             Form {
+                if consented {
                 Section {
                     Toggle(L("スライスを集める"), isOn: $slicing)
+                        .onChange(of: slicing) { _, _ in CaptureConsent.syncLockedCapture() }
                 } footer: {
                     Text(slicing
-                         ? L("鏡を見ている間の不意打ちの 1 コマを、こっそり集めます。")
+                         ? L("鏡を見ている間の不意打ちの 1 コマを、自動で撮って集めます。撮っている間は画面の左上に「自動撮影オン」が出ます。")
                          : L("オフのあいだは、ただの鏡です。映像はどこにも残しません。これまでのスライスとリールはそのまま残ります。"))
                 }
+                } else {
+                Section {
+                    Button(L("しくみを読んで自動撮影を使う")) { showConsent = true }
+                } header: {
+                    Text(L("自動撮影"))
+                } footer: {
+                    Text(L("自動撮影は使っていません。いまは、ただの鏡です。しくみを読んで同意すると、鏡を見ている間の不意打ちの 1 コマが自動でたまります。"))
+                }
+                }
 
-                if slicing {
+                if slicing && consented {
                 Section {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
@@ -130,11 +147,11 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle(L("撮れたことを知らせない"), isOn: $quietMode)
+                    Toggle(L("撮れたときに振動しない"), isOn: $quietMode)
                 } header: {
                     Text(L("鏡"))
                 } footer: {
-                    Text(L("ふだんは撮れた瞬間に画面が一瞬白く光ります。"))
+                    Text(L("撮れた瞬間は画面が一瞬白く光り、「+1」が出ます。撮っている間の「自動撮影オン」とこの合図は、オフにできません。"))
                 }
 
                 Section {
@@ -171,6 +188,19 @@ struct SettingsView: View {
                     Text(L("データ"))
                 } footer: {
                     Text(L("いまは %d 枚です。1 枚ずつ、または選んで消すときは一覧の「選択」から。写真アプリに保存したぶんは消えません。", director.store.slices.count))
+                }
+
+                if consented {
+                Section {
+                    Button(L("自動撮影のしくみをもう一度見る")) { showConsent = true }
+                    Button(L("同意を取り消す"), role: .destructive) { confirmWithdraw = true }
+                } header: {
+                    Text(L("自動撮影への同意"))
+                } footer: {
+                    Text(L("%@ に同意しました。取り消すと自動では撮らなくなり、ただの鏡になります。これまでのスライスとリールは残ります。",
+                           Date(timeIntervalSince1970: consentGrantedAt)
+                               .formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
+                }
                 }
 
                 Section {
@@ -224,6 +254,30 @@ struct SettingsView: View {
                 Button(L("やめる"), role: .cancel) {}
             } message: {
                 Text(L("確認のため「%@」と入力してください。", deleteKeyword))
+            }
+            .confirmationDialog(L("自動撮影をやめますか？"), isPresented: $confirmWithdraw, titleVisibility: .visible) {
+                Button(L("同意を取り消す"), role: .destructive) {
+                    CaptureConsent.withdraw()
+                    consentGrantedAt = 0
+                    director.consentChanged()
+                }
+            } message: {
+                Text(L("これからは自動で撮りません。これまでのスライスとリールは残ります。"))
+            }
+            .sheet(isPresented: $showConsent) {
+                ConsentView { agreed in
+                    if agreed {
+                        // 同意の時刻と「スライスを集める」は grant() が書く（@AppStorage にもそのまま反映される）
+                        CaptureConsent.grant()
+                    } else if consented {
+                        // 説明を見直して「使わない」を選んだら、同意を取り消す
+                        CaptureConsent.withdraw()
+                        consentGrantedAt = 0
+                    }
+                    director.consentChanged()
+                    showConsent = false
+                }
+                .fontDesign(.rounded)
             }
             .alert(L("写真へのアクセスが許可されていません"), isPresented: $photosDenied) {
                 Button("OK", role: .cancel) {}

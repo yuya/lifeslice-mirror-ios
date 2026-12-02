@@ -26,7 +26,11 @@ struct LifeSliceMirrorApp: App {
                 .environment(\.locale, L10n.locale)
                 // 言語を切り替えたら画面を作り直して、全部の文言を引き直す
                 .id(language)
-                .onAppear { director.setSceneActive(scenePhase == .active) }
+                .onAppear {
+                    // ロック中の鏡に「自動で撮ってよいか」を渡し直す（同意の仕組みを入れる前の版からの更新にも備えて）
+                    CaptureConsent.syncLockedCapture()
+                    director.setSceneActive(scenePhase == .active)
+                }
                 // ウィジェットから開かれたら鏡から
                 .onOpenURL { url in
                     if url.scheme == MirrorLaunch.url.scheme { director.returnToMirror() }
