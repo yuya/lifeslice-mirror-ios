@@ -50,14 +50,16 @@ swift = ->(dir) { refs.select { |k, _| k.start_with?("#{dir}/") && k.end_with?('
 
 app.add_file_references(swift['App'] + swift['Shared'] + swift['Camera'] + swift['Store'] + swift['Reel'] + swift['Views'])
 # Symbols.xcassets はコントロール用のカスタムシンボル。アプリ本体とウィジェットの両方に入れる。
-app.add_resources([refs['App/Assets.xcassets'], refs['Shared/Symbols.xcassets']])
+app.add_resources([refs['App/Assets.xcassets'], refs['Shared/Symbols.xcassets'], refs['App/PrivacyInfo.xcprivacy']])
 
 widgets.add_file_references(swift['Widgets'] + swift['Shared'])
-widgets.add_resources([refs['Shared/Symbols.xcassets']])
+widgets.add_resources([refs['Shared/Symbols.xcassets'], refs['Widgets/PrivacyInfo.xcprivacy']])
 
 capture.add_file_references(swift['CaptureExtension'] + swift['Shared'] +
                             [refs['Camera/CameraEngine.swift'], refs['Camera/SurpriseBuffer.swift'],
                              refs['Camera/StillnessDetector.swift']])
+# プライバシーマニフェスト（App Store の審査で必須）。拡張にもそれぞれ入れる
+capture.add_resources([refs['CaptureExtension/PrivacyInfo.xcprivacy']])
 
 [app, widgets, capture].each do |target|
   localized.each { |variant| target.resources_build_phase.add_file_reference(variant) }
