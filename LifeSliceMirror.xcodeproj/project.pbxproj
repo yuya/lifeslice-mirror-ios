@@ -7,6 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		FC1C823571EA09CF6D7CD610 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */; };
+		7287F9C2C310969895EEFA5F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */; };
+		8B8664D8190AAE365ED403F1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */; };
 		1714ABDC0992B17D06C0F452 /* MirrorCaptureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */; };
 		1A6793F8D74AFD5121454414 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AAF430E86CD44CC56AECFC9B /* InfoPlist.strings */; };
 		1AF0EFFBCF9244411A0E466E /* LifeSliceCaptureExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0152C397F30DF4BC5CF14FA0 /* LifeSliceCaptureExtension.swift */; };
@@ -103,6 +106,9 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0152C397F30DF4BC5CF14FA0 /* LifeSliceCaptureExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LifeSliceCaptureExtension.swift; sourceTree = "<group>"; };
 		03C0BD874B1261EECD7A7AFD /* PhotoAlbum.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoAlbum.swift; sourceTree = "<group>"; };
 		071351EC613F312A48717B67 /* App-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
@@ -270,6 +276,7 @@
 				CA7C0E7FDDE72AAC35422D6F /* LifeSliceMirrorApp.swift */,
 				7E076AF16C000070FBCA7B5B /* PrivacyShield.swift */,
 				F48AE1C1419306E0F18D00C7 /* Theme.swift */,
+				D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -285,6 +292,7 @@
 			isa = PBXGroup;
 			children = (
 				F3CDB6751AE4AA54D67FF223 /* LifeSliceWidgets.swift */,
+				B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */,
 			);
 			path = Widgets;
 			sourceTree = "<group>";
@@ -313,6 +321,7 @@
 			isa = PBXGroup;
 			children = (
 				0152C397F30DF4BC5CF14FA0 /* LifeSliceCaptureExtension.swift */,
+				279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */,
 			);
 			path = CaptureExtension;
 			sourceTree = "<group>";
@@ -427,6 +436,7 @@
 				E9BAE8FAABC6FDE3C29DBD58 /* Symbols.xcassets in Resources */,
 				3A127293923D585048AB6039 /* Localizable.strings in Resources */,
 				5AB42F89A452CDD800FCED51 /* InfoPlist.strings in Resources */,
+				FC1C823571EA09CF6D7CD610 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -437,6 +447,7 @@
 				A38EEDAEA8245D1F2D579FE7 /* Symbols.xcassets in Resources */,
 				E2DA3A8CAEDF13C18933E5A8 /* Localizable.strings in Resources */,
 				536AF722B89AB770D4AC94AA /* InfoPlist.strings in Resources */,
+				7287F9C2C310969895EEFA5F /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -446,6 +457,7 @@
 			files = (
 				7DB3EE215571E573CE11416E /* Localizable.strings in Resources */,
 				1A6793F8D74AFD5121454414 /* InfoPlist.strings in Resources */,
+				8B8664D8190AAE365ED403F1 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
