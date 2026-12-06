@@ -5,9 +5,12 @@
 //   LS_BUNDLE_ID = com.example.lifeslice
 //
 // Bundle ID は拡張が「<LS_BUNDLE_ID>.widgets」「<LS_BUNDLE_ID>.capture」、
-// App Group が「group.<LS_BUNDLE_ID>」に自動でそろいます。
+// App Group は下の LS_APP_GROUP（既定は group.<LS_BUNDLE_ID>.shared）で決まります。
 
 DEVELOPMENT_TEAM =
 LS_BUNDLE_ID = im.yuya.lifeslice
+// アプリとウィジェットで共有する置き場所の名前。Apple 全体で一意なので、ほかの Team で一度でも
+// 登録した名前は使えない（group.im.yuya.lifeslice は Personal Team 側で登録済みになったため .shared を付けた）
+LS_APP_GROUP = group.$(LS_BUNDLE_ID).shared
 
 #include? "Local.xcconfig"
