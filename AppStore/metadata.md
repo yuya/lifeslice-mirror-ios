@@ -186,8 +186,6 @@ Effective: December 2026
 
 ## スクリーンショット
 
-- `AppStore/screenshots/ja/` と `AppStore/screenshots/en/` に 6.9 インチ（1320 x 2868）を 4 枚ずつ用意しています。
-- 元画像は `AppStore/source/` です。最新版のアプリで撮り直した画像を同じ名前で置き、`python3 AppStore/make_screenshots.py` を実行すると作り直せます。
-- 3 枚目（スライスの拡大表示）と 4 枚目（リールの書き出し完了）は、少し前の画面で撮ったものです。今の画面で撮り直すのがおすすめです。英語版は、アプリの言語を英語にして撮った画像に差し替えてください。
-- 足すとよい画面: スライス一覧、リール作成画面（ピクセル化の見本タイルが映っていると伝わりやすい）、ウィジェット（スライスがたまった状態）。
+- `python3 AppStore/make_screenshots.py` で 6.9 インチ（1320 x 2868）を日英ぶん作れます。
+- 元のスクショは `AppStore/source/` に置きます（1-mirror.png, 2-pause.png, 3-slice.png, 4-reel.png）。顔が写るので、このフォルダと出力先の `AppStore/screenshots/` は git に入れない設定にしてあります。
 - アプリアイコン（1024）は `App/Assets.xcassets/AppIcon.appiconset/icon-1024.png` がそのまま使えます。
