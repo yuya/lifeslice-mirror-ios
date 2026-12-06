@@ -19,8 +19,13 @@ final class ReelRenderer {
 
     let sources: [Source]
     let options: ReelOptions
+    /// 書き出す大きさ
     private let width: Int
     private let height: Int
+    /// 絵を作る大きさ。ピクセル化のときだけ小さく（横 160 ドット前後）作って、最後に整数倍で拡大する
+    private let workWidth: Int
+    private let workHeight: Int
+    private let pixelScale: Int
     private let ciContext = CIContext()
     private let colorSpace = CGColorSpace(name: CGColorSpace.sRGB) ?? CGColorSpaceCreateDeviceRGB()
     private var palette: QuantPalette?
@@ -32,6 +37,17 @@ final class ReelRenderer {
         let size = options.pixelSize
         width = size.width
         height = size.height
+        if options.pixelateActive {
+            // ar-clock と同じく横 160 ドットを目安に、書き出しサイズを割り切れる倍率にする
+            let k = max(2, Int((Double(size.width) / 160).rounded()))
+            pixelScale = k
+            workWidth = size.width / k
+            workHeight = Int((Double(size.height) / Double(k)).rounded(.up))
+        } else {
+            pixelScale = 1
+            workWidth = size.width
+            workHeight = size.height
+        }
     }
 
     var frameCount: Int { sources.count }
@@ -43,9 +59,22 @@ final class ReelRenderer {
         preparePaletteIfNeeded()
         guard var pixels = rawPixels(at: index) else { return nil }
         if let palette {
-            Quantizer.apply(&pixels, width: width, height: height, palette: palette, dither: options.dither)
+            Quantizer.apply(&pixels, width: workWidth, height: workHeight, palette: palette, dither: options.dither)
         }
-        return makeImage(from: pixels)
+        guard let image = makeImage(from: pixels) else { return nil }
+        return pixelScale > 1 ? enlarge(image) : image
+    }
+
+    /// ピクセル化：小さく作った絵を、ぼかさずに整数倍で書き出しサイズへ広げる（1 ドットが k×k の四角になる）。
+    private func enlarge(_ image: CGImage) -> CGImage? {
+        guard let context = CGContext(data: nil, width: width, height: height, bitsPerComponent: 8,
+                                      bytesPerRow: width * 4, space: colorSpace,
+                                      bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue) else { return nil }
+        context.interpolationQuality = .none
+        // 高さが割り切れないぶんは下からはみ出させる（CG は左下原点なので、上をそろえる）
+        let drawH = workHeight * pixelScale
+        context.draw(image, in: CGRect(x: 0, y: height - drawH, width: workWidth * pixelScale, height: drawH))
+        return context.makeImage()
     }
 
     /// 全コマ共通のパレットを用意する（最大 24 コマを抜き取って決める）。
@@ -76,7 +105,7 @@ final class ReelRenderer {
     private func rawPixels(at index: Int) -> [UInt8]? {
         guard sources.indices.contains(index) else { return nil }
         let source = sources[index]
-        let needed = max(height, Int(Double(width) * 16.0 / 9.0)) + 2
+        let needed = max(workHeight, Int(Double(workWidth) * 16.0 / 9.0)) + 2
         guard var image = ImageLoader.downsampled(url: source.url, maxPixel: needed) else { return nil }
 
         if let name = options.filter.ciFilterName, let filter = CIFilter(name: name) {
@@ -88,13 +117,13 @@ final class ReelRenderer {
             }
         }
 
-        var pixels = [UInt8](repeating: 255, count: width * height * 4)
+        var pixels = [UInt8](repeating: 255, count: workWidth * workHeight * 4)
         let drawn: Bool = pixels.withUnsafeMutableBytes { raw in
-            guard let context = CGContext(data: raw.baseAddress, width: width, height: height,
-                                          bitsPerComponent: 8, bytesPerRow: width * 4, space: colorSpace,
+            guard let context = CGContext(data: raw.baseAddress, width: workWidth, height: workHeight,
+                                          bitsPerComponent: 8, bytesPerRow: workWidth * 4, space: colorSpace,
                                           bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue) else { return false }
             // UIKit の座標（左上原点）で描く
-            context.translateBy(x: 0, y: CGFloat(height))
+            context.translateBy(x: 0, y: CGFloat(workHeight))
             context.scaleBy(x: 1, y: -1)
             context.interpolationQuality = .medium
             UIGraphicsPushContext(context)
@@ -102,9 +131,9 @@ final class ReelRenderer {
 
             // アスペクトフィル。顔が切れにくいよう、縦は少し上寄せ。
             let iw = CGFloat(image.width), ih = CGFloat(image.height)
-            let scale = max(CGFloat(width) / iw, CGFloat(height) / ih)
+            let scale = max(CGFloat(workWidth) / iw, CGFloat(workHeight) / ih)
             let dw = iw * scale, dh = ih * scale
-            let rect = CGRect(x: (CGFloat(width) - dw) / 2, y: (CGFloat(height) - dh) * 0.4, width: dw, height: dh)
+            let rect = CGRect(x: (CGFloat(workWidth) - dw) / 2, y: (CGFloat(workHeight) - dh) * 0.4, width: dw, height: dh)
             UIImage(cgImage: image).draw(in: rect)
 
             drawStamp(date: source.date, index: index)
@@ -116,7 +145,7 @@ final class ReelRenderer {
     private func drawStamp(date: Date, index: Int) {
         let text = options.stampFormat.text(for: date, index: index)
         guard !text.isEmpty else { return }
-        let w = CGFloat(width), h = CGFloat(height)
+        let w = CGFloat(workWidth), h = CGFloat(workHeight)
         let big = options.stampLayout == .centerBig
         let fontSize = (w * (big ? 0.13 : 0.075)).rounded()
         let font = options.stampFont.uiFont(size: fontSize)
@@ -153,8 +182,8 @@ final class ReelRenderer {
 
     private func makeImage(from pixels: [UInt8]) -> CGImage? {
         guard let provider = CGDataProvider(data: Data(pixels) as CFData) else { return nil }
-        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
-                       bytesPerRow: width * 4, space: colorSpace,
+        return CGImage(width: workWidth, height: workHeight, bitsPerComponent: 8, bitsPerPixel: 32,
+                       bytesPerRow: workWidth * 4, space: colorSpace,
                        bitmapInfo: CGBitmapInfo(rawValue: CGImageAlphaInfo.noneSkipLast.rawValue),
                        provider: provider, decode: nil, shouldInterpolate: false, intent: .defaultIntent)
     }

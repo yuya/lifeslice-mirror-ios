@@ -316,31 +316,4 @@ final class SliceDirector: ObservableObject {
         }
         return imported
     }
-
-    // MARK: デバッグ
-
-    #if DEBUG
-    /// シミュレータ等でリール作りを試すためのダミー。
-    func seedDemoSlices(count: Int = 24) {
-        let size = CGSize(width: 540, height: 960)
-        let format = UIGraphicsImageRendererFormat()
-        format.scale = 1
-        let renderer = UIGraphicsImageRenderer(size: size, format: format)
-        for i in 0..<count {
-            let hue = CGFloat(i) / CGFloat(count)
-            let image = renderer.image { ctx in
-                let colors = [UIColor(hue: hue, saturation: 0.45, brightness: 0.95, alpha: 1).cgColor,
-                              UIColor(hue: fmod(hue + 0.12, 1), saturation: 0.6, brightness: 0.55, alpha: 1).cgColor]
-                let gradient = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors as CFArray, locations: nil)!
-                ctx.cgContext.drawLinearGradient(gradient, start: .zero, end: CGPoint(x: size.width, y: size.height), options: [])
-                UIColor.white.withAlphaComponent(0.9).setFill()
-                let wobble = CGFloat((i * 37) % 60) - 30
-                ctx.cgContext.fillEllipse(in: CGRect(x: 150 + wobble, y: 300 - wobble, width: 240, height: 300))
-            }
-            guard let data = image.jpegData(compressionQuality: 0.8) else { continue }
-            let date = Calendar.current.date(byAdding: .day, value: -(count - i), to: Date()) ?? Date()
-            _ = store.add(jpeg: data, date: date, source: .still, offset: Double.random(in: -3...3))
-        }
-    }
-    #endif
 }

@@ -58,35 +58,23 @@ struct LatestSliceWidget: Widget {
         }
         .configurationDisplayName(L("さっきの自分"))
         .description(L("いちばん新しいスライスを表示します。タップで鏡がひらきます。"))
-        .supportedFamilies([.systemSmall, .systemMedium])
+        .supportedFamilies([.systemSmall])
         .contentMarginsDisabled()
     }
 }
 
 struct LatestSliceView: View {
     let entry: SliceEntry
-    @Environment(\.widgetFamily) private var family
 
     var body: some View {
-        Group {
-            if family == .systemMedium {
-                HStack(spacing: 0) {
-                    photo
-                    summary
-                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-                        .padding(16)
-                }
-            } else {
-                photo
-                    .overlay(alignment: .bottomLeading) {
-                        Text("\(entry.state.count)")
-                            .font(.system(size: 22, weight: .heavy, design: .rounded))
-                            .foregroundStyle(.white)
-                            .shadow(color: .black.opacity(0.6), radius: 3)
-                            .padding(12)
-                    }
+        photo
+            .overlay(alignment: .bottomLeading) {
+                Text("\(entry.state.count)")
+                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.6), radius: 3)
+                    .padding(12)
             }
-        }
         .containerBackground(ink, for: .widget)
         .widgetURL(MirrorLaunch.url)
     }
@@ -104,21 +92,6 @@ struct LatestSliceView: View {
                     .font(.system(size: 34, weight: .light))
                     .foregroundStyle(ink.opacity(0.7))
             }
-        }
-    }
-
-    private var summary: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text("\(entry.state.count)")
-                .font(.system(size: 40, weight: .heavy, design: .rounded))
-                .foregroundStyle(.white)
-            Text("slices")
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundStyle(.white.opacity(0.6))
-            Spacer(minLength: 0)
-            Text(entry.state.remainingToReel == 0 ? L("リールが作れます") : L("リールまであと %d", entry.state.remainingToReel))
-                .font(.system(size: 12, weight: .bold, design: .rounded))
-                .foregroundStyle(accent)
         }
     }
 }

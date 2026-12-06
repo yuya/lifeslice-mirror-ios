@@ -147,9 +147,9 @@ struct SettingsView: View {
                 }
 
                 Section {
-                    Toggle(L("撮れたときに振動しない"), isOn: $quietMode)
+                    Toggle(L("振動しない"), isOn: $quietMode)
                 } header: {
-                    Text(L("鏡"))
+                    Text(L("撮れたときの合図"))
                 } footer: {
                     Text(L("撮れた瞬間は画面が一瞬白く光り、「+1」が出ます。撮っている間の「自動撮影オン」とこの合図は、オフにできません。"))
                 }
@@ -219,12 +219,6 @@ struct SettingsView: View {
                 } footer: {
                     Text(L("ウィジェットとロック画面の表示は iPhone の設定に従います。"))
                 }
-
-                #if DEBUG
-                Section(L("開発用")) {
-                    Button(L("ダミーのスライスを 24 枚つくる")) { director.seedDemoSlices() }
-                }
-                #endif
             }
             .navigationTitle(L("設定"))
             .navigationBarTitleDisplayMode(.inline)

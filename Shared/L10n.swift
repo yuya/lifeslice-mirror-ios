@@ -81,6 +81,7 @@ enum L10n {
         "%@の %@ 秒後": "%2$@ s after · %1$@",
         "スライス": "Slices",
         "鏡にもどる": "Back to mirror",
+        "ピクセル化（ドットを粗く）": "Pixelate (chunky dots)",
         "自動撮影オフ": "Auto capture off",
         "自動撮影オフ。ただの鏡として使っています": "Auto capture off. Working as a plain mirror",
         "タップで自動撮影をオフにします": "Tap to turn auto capture off",
@@ -169,7 +170,6 @@ enum L10n {
         "iPhone の設定アプリで変える": "Change in the Settings app",
         "ウィジェットとロック画面の表示は iPhone の設定に従います。": "Widgets and the Lock Screen follow your iPhone settings.",
         "開発用": "Developer",
-        "ダミーのスライスを 24 枚つくる": "Create 24 dummy slices",
         "設定": "Settings",
         "閉じる": "Done",
         "写真へのアクセスが許可されていません": "Photos access is not allowed",
@@ -249,7 +249,8 @@ enum L10n {
         "%@ に同意しました。取り消すと自動では撮らなくなり、ただの鏡になります。これまでのスライスとリールは残ります。": "You agreed on %@. If you withdraw, it stops taking photos and becomes just a mirror. Your slices and reels stay.",
         "自動撮影をやめますか？": "Stop auto capture?",
         "これからは自動で撮りません。これまでのスライスとリールは残ります。": "It will no longer take photos automatically. Your slices and reels stay.",
-        "撮れたときに振動しない": "No vibration when a photo is taken",
+        "振動しない": "No vibration",
+        "撮れたときの合図": "When a slice is taken",
         "撮れた瞬間は画面が一瞬白く光り、「+1」が出ます。撮っている間の「自動撮影オン」とこの合図は、オフにできません。": "When a photo is taken, the screen flashes white and “+1” appears. This and the “Auto capture on” sign can’t be turned off.",
     ]
 }

@@ -227,6 +227,12 @@ struct ReelStudioView: View {
             if options.colors != .full {
                 ChipRow(title: L("ディザ（色のまぜ方）"), items: DitherMode.allCases, selection: $options.dither) { $0.label }
             }
+            if options.colors.supportsPixelate {
+                // 携帯ゲーム機／白黒2値だけ：横 160 ドット前後まで粗くして、ドット感を出す
+                Toggle(L("ピクセル化（ドットを粗く）"), isOn: $options.pixelate)
+                    .font(.subheadline.weight(.semibold))
+                    .tint(Theme.accent)
+            }
             sampleNote
         case .filter:
             TileGrid(title: L("フィルタ"), items: ReelOptions.Filter.allCases, selection: $options.filter,

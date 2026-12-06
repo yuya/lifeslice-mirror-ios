@@ -10,6 +10,8 @@ struct ReelOptions: Equatable, Codable {
     var filter: Filter = .none
     var colors: ColorDepth = .c256
     var dither: DitherMode = .pattern
+    /// 携帯ゲーム機／白黒2値のとき、横 160 ドット前後まで粗くしてドット感を出す（ar-clock の「ピクセル化」と同じ）
+    var pixelate = false
     var stampFormat: StampFormat = .camcorder
     var stampFont: StampFont = .digital
     var stampStyle: StampStyle = .camcorder
@@ -105,6 +107,7 @@ struct ReelOptions: Equatable, Codable {
             case .oneBit: return L("白黒2値")
             }
         }
+        var supportsPixelate: Bool { self == .gameBoy || self == .oneBit }
         var adaptiveCount: Int? {
             switch self {
             case .c256: return 256
@@ -249,6 +252,9 @@ struct ReelOptions: Equatable, Codable {
         }
     }
 
+    /// ピクセル化が効くのは、携帯ゲーム機と白黒2値のときだけ
+    var pixelateActive: Bool { pixelate && colors.supportsPixelate }
+
     /// 出力ピクセルサイズ（H.264 のために偶数へ丸める）。
     var pixelSize: (width: Int, height: Int) {
         let w = size.width
@@ -258,6 +264,26 @@ struct ReelOptions: Equatable, Codable {
 }
 
 // MARK: - 前回の設定
+
+extension ReelOptions {
+    /// 項目を足しても前回の設定が読めるよう、無い項目は初期値のままにする。
+    init(from decoder: Decoder) throws {
+        self.init()
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        format = try c.decodeIfPresent(Format.self, forKey: .format) ?? format
+        speed = try c.decodeIfPresent(Speed.self, forKey: .speed) ?? speed
+        size = try c.decodeIfPresent(Size.self, forKey: .size) ?? size
+        aspect = try c.decodeIfPresent(Aspect.self, forKey: .aspect) ?? aspect
+        filter = try c.decodeIfPresent(Filter.self, forKey: .filter) ?? filter
+        colors = try c.decodeIfPresent(ColorDepth.self, forKey: .colors) ?? colors
+        dither = try c.decodeIfPresent(DitherMode.self, forKey: .dither) ?? dither
+        pixelate = try c.decodeIfPresent(Bool.self, forKey: .pixelate) ?? pixelate
+        stampFormat = try c.decodeIfPresent(StampFormat.self, forKey: .stampFormat) ?? stampFormat
+        stampFont = try c.decodeIfPresent(StampFont.self, forKey: .stampFont) ?? stampFont
+        stampStyle = try c.decodeIfPresent(StampStyle.self, forKey: .stampStyle) ?? stampStyle
+        stampLayout = try c.decodeIfPresent(StampLayout.self, forKey: .stampLayout) ?? stampLayout
+    }
+}
 
 extension ReelOptions {
     /// 前回書き出したときの設定（無ければ初期値）。
