@@ -3,8 +3,14 @@ import Foundation
 /// アプリ本体とウィジェットで共有する置き場所。
 /// App Group が未設定でもアプリ本体は動くように、取れなければ通常のコンテナへフォールバックする。
 enum AppGroup {
-    /// 「group.<アプリ本体の Bundle ID>」。Bundle ID は Config/Signing.xcconfig の LS_BUNDLE_ID で決まる。
+    /// entitlements に書いた App Group の名前（group.$(LS_BUNDLE_ID)）。
+    /// Info.plist に同じ式で入れてあるので、Bundle ID を Xcode で直接書き換えても entitlements とずれない。
+    /// 読めなければ、従来どおり「group.<アプリ本体の Bundle ID>」。
     static let identifier: String = {
+        if let fromPlist = Bundle.main.object(forInfoDictionaryKey: "LSAppGroupIdentifier") as? String,
+           fromPlist.hasPrefix("group."), !fromPlist.contains("$(") {
+            return fromPlist
+        }
         var id = Bundle.main.bundleIdentifier ?? "app.lifeslice.mirror"
         // 拡張（.appex）の中では末尾の ".widgets" などを外して本体の ID に戻す
         if Bundle.main.bundleURL.pathExtension == "appex", let dot = id.lastIndex(of: ".") {

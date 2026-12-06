@@ -7,5 +7,8 @@
 		<key>EXExtensionPointIdentifier</key>
 		<string>com.apple.securecapture</string>
 	</dict>
+	<!-- App Group の名前。entitlements と同じ式から作るので、Bundle ID を手で変えてもずれない -->
+	<key>LSAppGroupIdentifier</key>
+	<string>group.$(LS_BUNDLE_ID)</string>
 </dict>
 </plist>

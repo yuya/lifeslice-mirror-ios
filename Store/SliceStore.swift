@@ -48,6 +48,8 @@ final class SliceStore: ObservableObject {
         indexURL = base.appendingPathComponent("slices.json")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         load()
+        // 起動のたびにウィジェットへ今の状態を渡し直す（App Group の設定を直したあとも、すぐ反映されるように）
+        publishToWidget()
     }
 
     func url(for slice: Slice) -> URL { directory.appendingPathComponent(slice.fileName) }
