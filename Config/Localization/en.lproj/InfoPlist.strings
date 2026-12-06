@@ -1,4 +1,4 @@
 "CFBundleDisplayName" = "LifeSlice";
-"NSCameraUsageDescription" = "The camera is used to work as a mirror and to keep one surprise frame.";
+"NSCameraUsageDescription" = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 "NSPhotoLibraryUsageDescription" = "Used to save slices and exported reels to the “LifeSlice Mirror” album.";
 "NSPhotoLibraryAddUsageDescription" = "Used to save slices and exported reels to the “LifeSlice Mirror” album.";

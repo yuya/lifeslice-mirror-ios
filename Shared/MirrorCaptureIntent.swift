@@ -2,7 +2,12 @@ import AppIntents
 
 /// カメラコントロール／アクションボタンから鏡を開くためのインテント（カメラ用）。
 /// アプリ本体・ウィジェット拡張・キャプチャ拡張の 3 ターゲットすべてに含める必要がある。
-struct MirrorAppContext: Codable, Sendable {}
+/// アプリ本体からロック中の鏡（キャプチャ拡張）へ渡す設定。拡張は UserDefaults を読めないため。
+struct MirrorAppContext: Codable, Sendable {
+    /// 自動で撮ってよいか（自動撮影に同意済み、かつ「スライスを集める」がオン）。
+    /// 未設定（古い形式・一度もアプリで同意していない）は nil で、撮らない扱い。
+    var autoCapture: Bool? = nil
+}
 
 struct MirrorCaptureIntent: CameraCaptureIntent {
     typealias AppContext = MirrorAppContext

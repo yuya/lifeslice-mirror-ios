@@ -14,12 +14,15 @@ enum Prefs {
         static let sensitivity = "auto.sensitivity"
         static let candidBias = "auto.candid"            // 隙のある顔を選びやすくする度合い
         static let saveToPhotos = "photos.autosave"
-        static let quietMode = "ui.quiet"                // 撮れたことを知らせない
+        static let quietMode = "ui.quiet"                // 撮れたときに振動しない（白く光る合図は消せない）
         static let reelThreshold = "reel.threshold"
         static let reelHistory = "reel.history"          // 書き出したリールを何本まで残すか
         static let lastReelOptions = "reel.lastOptions"  // 前回書き出したときの設定（JSON）
         static let lastReelRange = "reel.lastRange"
         static let language = "app.language"             // "system" / "ja" / "en"
+        static let consentGrantedAt = "consent.autoCapture.grantedAt" // 自動撮影に同意した時刻（0 なら未同意）
+        static let consentAnswered = "consent.autoCapture.answered"   // 初回の説明に答えたか（使わないを選んでも true）
+        static let pendingDriftNotice = "notice.pendingDrift"         // 立ち去りスライスのうち、まだ知らせていない枚数
     }
 
     static let defaults: [String: Any] = [
@@ -60,6 +63,8 @@ enum Prefs {
     static var preWindow: Double { ud.double(forKey: Key.preWindow) }
     static var postWindow: Double { ud.double(forKey: Key.postWindow) }
     static var slicing: Bool { ud.bool(forKey: Key.slicing) }
+    /// 実際にスライスを集めてよいか。「スライスを集める」がオンで、かつ自動撮影に同意しているとき。
+    static var collecting: Bool { slicing && CaptureConsent.isGranted }
     static var autoSlice: Bool { ud.bool(forKey: Key.autoSlice) }
     static var driftSlice: Bool { ud.bool(forKey: Key.driftSlice) }
     static var cooldown: Double { ud.double(forKey: Key.cooldown) }
@@ -71,5 +76,48 @@ enum Prefs {
     static var reelHistory: Int {
         let value = ud.integer(forKey: Key.reelHistory)
         return reelHistoryChoices.contains(value) ? value : 8
+    }
+}
+
+/// 自動撮影への同意（App Store Review Guideline 2.5.14）。
+/// 同意するまでは、映像をバッファに入れることも、スライスを残すことも、
+/// ロック中の鏡で撮ったぶんを取り込むこともしない（ただの鏡として動く）。
+enum CaptureConsent {
+    private static var ud: UserDefaults { .standard }
+
+    /// 同意した時刻。同意していなければ nil。
+    static var grantedAt: Date? {
+        let time = ud.double(forKey: Prefs.Key.consentGrantedAt)
+        return time > 0 ? Date(timeIntervalSince1970: time) : nil
+    }
+
+    static var isGranted: Bool { grantedAt != nil }
+
+    /// 初回の説明画面に答えたか（「使わない」を選んだときも true）。答えるまでカメラは動かさない。
+    static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) }
+
+    /// 同意する。スライス集めもオンにする（同意＝自動撮影を使いたい、なので）。
+    static func grant() {
+        ud.set(Date().timeIntervalSince1970, forKey: Prefs.Key.consentGrantedAt)
+        ud.set(true, forKey: Prefs.Key.consentAnswered)
+        ud.set(true, forKey: Prefs.Key.slicing)
+        syncLockedCapture()
+    }
+
+    /// 同意しない／同意を取り消す。これまでのスライスとリールは消さない。
+    static func withdraw() {
+        ud.set(0.0, forKey: Prefs.Key.consentGrantedAt)
+        ud.set(true, forKey: Prefs.Key.consentAnswered)
+        syncLockedCapture()
+    }
+
+    /// ロック中の鏡（キャプチャ拡張）は UserDefaults を読めないので、
+    /// カメラ用インテントの AppContext で「自動で撮ってよいか」を渡しておく。
+    /// 同意・取り消し・「スライスを集める」の切り替えのたびと、起動のたびに呼ぶ。
+    static func syncLockedCapture() {
+        let context = MirrorAppContext(autoCapture: Prefs.collecting)
+        Task {
+            try? await MirrorCaptureIntent.updateAppContext(context)
+        }
     }
 }
