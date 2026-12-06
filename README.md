@@ -17,8 +17,7 @@
 
    拡張の Bundle ID（`.widgets` / `.capture`）と App Group（`group.<LS_BUNDLE_ID>`）は自動でそろいます。
 2. `LifeSliceMirror.xcodeproj` を Xcode 26 で開く（設定の更新を勧められたら従って OK）
-3. 実機を選んで Run（シミュレータにはインカメラが無いので鏡は映りません。
-   設定画面の「ダミーのスライスを 24 枚つくる」でリール作りだけは試せます）
+3. 実機を選んで Run（シミュレータにはインカメラが無いので鏡は映りません）
 
 Xcode の画面で Team を選んでも動きますが、その場合 `project.pbxproj` に差分が出ます。
 App Group が使えなくてもアプリ本体は動きます（ウィジェットに最新スライスが出ないだけ）。
