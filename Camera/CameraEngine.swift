@@ -21,9 +21,7 @@ final class CameraEngine: NSObject, ObservableObject {
     @Published private(set) var maxZoom: CGFloat = 4
     @Published private(set) var exposureBias: Float = 0
     @Published private(set) var isFrozen = false
-    /// 一時停止した瞬間の 1 枚（止めている間はこれを拡大して見る）
-    @Published private(set) var frozenImage: UIImage?
-    /// その 1 枚を撮ったとき「相手から」だったか（あとで左右を切り替えたら絵も反転させるため）
+    /// 止めたとき「相手から」だったか（止めたあとで左右を切り替えたら、ぼかしの絵も反転させるため）
     private(set) var frozenWasTrueView = false
     @Published private(set) var faceVisible = false
     /// いま映っている映像が、残す価値のないほど暗いかどうか。
@@ -96,8 +94,6 @@ final class CameraEngine: NSObject, ObservableObject {
     private var slicingFlag = true
     private var wideFlag = false
     private var lastBackdropTime: TimeInterval = 0
-    /// 一時停止を頼まれた。次のコマを 1 枚とっておいてから止める
-    private var stillRequested = false
 
     // 背景ぼかし用（videoQueue からだけ触る）
     private lazy var segmentation: VNGeneratePersonSegmentationRequest = {
@@ -279,28 +275,12 @@ final class CameraEngine: NSObject, ObservableObject {
     }
 
     /// 映像を一時停止して、じっくり見られるようにする。
-    /// 止めるときは、次に届くコマをそのまま 1 枚とっておいてから止める（スライスを集めていなくても拡大できるように）。
+    /// プレビューそのものを止める（別に 1 枚撮って重ねると、色味や写る範囲がずれるため）。
     func setFrozen(_ frozen: Bool) {
         isFrozen = frozen
-        if frozen {
-            frozenWasTrueView = mode == .trueView
-            stillRequested = true
-        } else {
-            stillRequested = false
-            frozenImage = nil
-            frozenFlag = false
-            previewLayer?.connection?.isEnabled = true
-        }
-    }
-
-    /// videoQueue から：とっておいた 1 枚を渡して、ここで本当に止める。
-    private func finishFreeze(with still: CGImage?) {
-        DispatchQueue.main.async {
-            guard self.isFrozen else { return }
-            self.frozenImage = still.map { UIImage(cgImage: $0) }
-            self.frozenFlag = true
-            self.previewLayer?.connection?.isEnabled = false
-        }
+        frozenFlag = frozen
+        if frozen { frozenWasTrueView = mode == .trueView }
+        previewLayer?.connection?.isEnabled = !frozen
     }
 }
 
@@ -313,10 +293,9 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         guard !frozenFlag else { return }
         let now = CACurrentMediaTime()
         let blur = blurFlag
-        let still = stillRequested
         let wantsBuffer = slicingFlag && now - lastBufferedTime >= (1.0 / bufferFPS) - 0.005
         let wantsBackdrop = wideFlag && now - lastBackdropTime >= 1.0 / 15
-        guard blur || still || wantsBuffer || wantsBackdrop else { return }
+        guard blur || wantsBuffer || wantsBackdrop else { return }
         guard let pixelBuffer = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
 
         // 見えている絵（ぼかし・向き・左右）を作る
@@ -340,14 +319,6 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
         if wantsBackdrop {
             lastBackdropTime = now
             showBackdrop(image)
-        }
-        if still {
-            stillRequested = false
-            // カメラのコマ自身の色空間で書き出す（決め打ちの sRGB だと、止めたとき明るく見える）
-            let space = CVImageBufferGetColorSpace(pixelBuffer)?.takeUnretainedValue() ?? colorSpace
-            finishFreeze(with: ciContext.createCGImage(image, from: image.extent,
-                                                       format: .BGRA8, colorSpace: space))
-            return
         }
         guard wantsBuffer else { return }
         lastBufferedTime = now

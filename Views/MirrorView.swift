@@ -14,6 +14,7 @@ struct MirrorView: View {
     @AppStorage(Prefs.Key.consentAnswered) private var consentAnswered = false
     @AppStorage(Prefs.Key.backgroundBlur) private var backgroundBlur = false
     @AppStorage(Prefs.Key.wideView) private var wideView = false
+    @AppStorage(Prefs.Key.slicing) private var slicing = true
     @Environment(\.scenePhase) private var scenePhase
 
     private enum Tool { case zoom, brightness }
@@ -64,14 +65,24 @@ struct MirrorView: View {
             // 撮影中の合図とお知らせ。上の帯を隠していても必ず出す。
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    if showsRecordingBadge {
-                        RecordingBadge()
-                            .transition(.opacity)
+                    if showsRecordingBadge || showsOffBadge {
+                        // タップで自動撮影のオン／オフを切り替える
+                        Button {
+                            director.setCollecting(!slicing)
+                            UISelectionFeedbackGenerator().selectionChanged()
+                        } label: {
+                            RecordingBadge(isOn: showsRecordingBadge)
+                                .frame(minHeight: 44)
+                                .contentShape(.rect)
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityHint(showsRecordingBadge ? L("タップで自動撮影をオフにします")
+                                                               : L("タップで自動撮影をオンにします"))
+                        .transition(.opacity)
                     }
                     Spacer(minLength: 0)
                 }
                 .frame(height: 48)
-                .allowsHitTesting(false)
                 if let notice = director.notice {
                     noticeBanner(notice)
                         .frame(maxWidth: .infinity)
@@ -82,6 +93,7 @@ struct MirrorView: View {
             .padding(.horizontal, 18)
             .padding(.top, 6)
             .animation(.easeOut(duration: 0.25), value: showsRecordingBadge)
+            .animation(.easeOut(duration: 0.25), value: showsOffBadge)
             .animation(.spring(duration: 0.35), value: director.notice)
 
             // 撮れた合図。Photo Booth のように一瞬だけ画面を白くする。
@@ -170,25 +182,22 @@ struct MirrorView: View {
                     BackdropPreview(engine: engine)
                 }
 
-                CameraPreview(engine: engine, wide: wideView)
-                    // プレビューは標準で鏡像。「相手から」は左右を戻す。
-                    .scaleEffect(x: engine.mode == .trueView ? -1 : 1, y: 1)
+                // 止めている間は、止まったプレビューごと拡大・移動して見る
+                ZStack {
+                    CameraPreview(engine: engine, wide: wideView)
+                        // プレビューは標準で鏡像。「相手から」は左右を戻す。
+                        .scaleEffect(x: engine.mode == .trueView ? -1 : 1, y: 1)
 
-                // 背景ぼかし中は、加工した映像を上に重ねる（左右はもう合わせてある）
-                if backgroundBlur {
-                    BlurredPreview(engine: engine, wide: wideView)
+                    // 背景ぼかし中は、加工した映像を上に重ねる（左右はもう合わせてある）
+                    if backgroundBlur {
+                        BlurredPreview(engine: engine, wide: wideView)
+                            .scaleEffect(x: engine.isFrozen && stillFlipped ? -1 : 1, y: 1)
+                    }
                 }
-
-                if engine.isFrozen, let still = engine.frozenImage {
-                    Image(uiImage: still)
-                        .resizable()
-                        .aspectRatio(contentMode: wideView ? .fit : .fill)
-                        .frame(width: geo.size.width, height: geo.size.height)
-                        .scaleEffect(x: stillFlipped ? -1 : 1, y: 1)
-                        .scaleEffect(stillScale)
-                        .offset(stillOffset)
-                        .clipped()
-                }
+                .scaleEffect(engine.isFrozen ? stillScale : 1)
+                .offset(engine.isFrozen ? stillOffset : .zero)
+                .frame(width: geo.size.width, height: geo.size.height)
+                .clipped()
             }
             .contentShape(Rectangle())
             // ワンタップで一時停止／再開（ツールのパネルが出ているときは、まずパネルを閉じる）
@@ -282,6 +291,12 @@ struct MirrorView: View {
         director.isCollecting && !engine.isFrozen && engine.authorization == .authorized && engine.hasCamera
     }
 
+    /// 「自動撮影オフ」を出すか。同意済みで、オフにしているとき（タップでオンに戻せるように）。
+    private var showsOffBadge: Bool {
+        CaptureConsent.isGranted && !slicing && !engine.isFrozen
+            && engine.authorization == .authorized && engine.hasCamera
+    }
+
     private var topBar: some View {
         HStack {
             // 撮影中は同じ場所に「自動撮影オン」が出るので、名前は隠す
@@ -289,8 +304,8 @@ struct MirrorView: View {
                 .font(.system(size: 15, weight: .heavy, design: .rounded))
                 .foregroundStyle(.white.opacity(0.9))
                 .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
-                .opacity(showsRecordingBadge ? 0 : 1)
-                .accessibilityHidden(showsRecordingBadge)
+                .opacity(showsRecordingBadge || showsOffBadge ? 0 : 1)
+                .accessibilityHidden(showsRecordingBadge || showsOffBadge)
             Spacer()
             ToolButton(symbol: "aspectratio", text: "4:3", isOn: wideView) {
                 wideView.toggle()

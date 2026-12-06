@@ -98,27 +98,30 @@ struct ConsentView: View {
 }
 
 /// 「自動撮影オン」の合図。映像をバッファに入れている間はずっと出す（設定では消せない）。
+/// 鏡の画面ではタップでオン／オフを切り替えられる。オフのときは灰色の「自動撮影オフ」になる。
 struct RecordingBadge: View {
+    var isOn = true
     @State private var pulse = false
 
     var body: some View {
         HStack(spacing: 7) {
             Circle()
-                .fill(Color.red)
+                .fill(isOn ? Color.red : Color.gray)
                 .frame(width: 9, height: 9)
-                .opacity(pulse ? 0.35 : 1)
-            Text(L("自動撮影オン"))
+                .opacity(isOn && pulse ? 0.35 : 1)
+            Text(isOn ? L("自動撮影オン") : L("自動撮影オフ"))
                 .font(.caption.weight(.bold))
-                .foregroundStyle(.white)
+                .foregroundStyle(.white.opacity(isOn ? 1 : 0.75))
         }
         .padding(.horizontal, 11)
         .padding(.vertical, 7)
         .background(Color.black.opacity(0.45), in: .capsule)
-        .overlay(Capsule().strokeBorder(Color.red.opacity(0.85), lineWidth: 1))
+        .overlay(Capsule().strokeBorder(isOn ? Color.red.opacity(0.85) : Color.white.opacity(0.3), lineWidth: 1))
         .onAppear {
             withAnimation(.easeInOut(duration: 0.9).repeatForever(autoreverses: true)) { pulse = true }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(L("自動撮影オン。顔が映って手が止まると自動で撮ります"))
+        .accessibilityLabel(isOn ? L("自動撮影オン。顔が映って手が止まると自動で撮ります")
+                                 : L("自動撮影オフ。ただの鏡として使っています"))
     }
 }

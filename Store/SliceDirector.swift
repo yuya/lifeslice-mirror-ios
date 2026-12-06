@@ -100,6 +100,25 @@ final class SliceDirector: ObservableObject {
         reconcile()
     }
 
+    /// 鏡の画面の「自動撮影オン／オフ」から切り替える（設定の「スライスを集める」と同じ値）。
+    /// カメラは止めずに、集めるかどうかだけを変える。
+    func setCollecting(_ on: Bool) {
+        UserDefaults.standard.set(on, forKey: Prefs.Key.slicing)
+        guard sessionStartedAt != nil else { reconcile(); return }
+        let collecting = Prefs.collecting
+        engine.slicingEnabled = collecting
+        isCollecting = collecting
+        if collecting {
+            engine.buffer.keepSeconds = max(Prefs.preWindow + Prefs.postWindow + 1.5, 6.0)
+            detector.sensitivity = StillnessDetector.Sensitivity(rawValue: Prefs.sensitivity) ?? .normal
+            detector.start()
+        } else {
+            // オフにしたら、抽選待ちのものも撮らない
+            detector.stop()
+            pending.removeAll()
+        }
+    }
+
     /// 初回の説明に答えた／同意を変えたあとに呼ぶ。
     func consentChanged() {
         CaptureConsent.syncLockedCapture()

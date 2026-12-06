@@ -15,6 +15,17 @@ struct GalleryView: View {
     @State private var selecting = false
     @State private var picked: Set<UUID> = []
     @State private var confirmDeletePicked = false
+    // 写真アプリのように、指をすべらせてまとめて選ぶ
+    @State private var cellFrames: [UUID: CGRect] = [:]
+    @State private var dragSelect: DragSelect?
+
+    /// 指をすべらせて選んでいる途中の状態
+    private struct DragSelect {
+        var active: Bool            // 横向きに動き出した＝選ぶ操作（縦なら普通のスクロールに任せる）
+        let anchor: Int             // 指を置いたスライスの位置
+        let adding: Bool            // 置いたスライスが未選択なら「選ぶ」、選択済みなら「外す」
+        let base: Set<UUID>         // すべらせ始める前の選択
+    }
 
     private struct Month: Identifiable {
         let id: Date
@@ -40,6 +51,9 @@ struct GalleryView: View {
                       slices: entry.1)
             }
     }
+
+    /// 一覧と同じ並び（古い順）
+    private var flat: [Slice] { months.flatMap(\.slices) }
 
     private let columns = Array(repeating: GridItem(.flexible(), spacing: 3), count: 4)
 
@@ -79,9 +93,15 @@ struct GalleryView: View {
                         .padding(.horizontal, 16)
                 }
                 .padding(.vertical, 12)
+                .coordinateSpace(.named(Self.gridSpace))
+                .simultaneousGesture(selectDrag, isEnabled: selecting)
             }
             // 開いたときは、いちばん下（最新）から見せる
             .defaultScrollAnchor(.bottom)
+            // 指をすべらせて選んでいる間は、一覧を動かさない
+            .scrollDisabled(dragSelect?.active == true)
+            // 横にスワイプすると鏡にもどる（選択中は、すべらせて選ぶ操作を優先）
+            .simultaneousGesture(swipeBack, isEnabled: !selecting)
             .background(Theme.ink)
             .navigationTitle(L("スライス"))
             .navigationBarTitleDisplayMode(.inline)
@@ -101,7 +121,7 @@ struct GalleryView: View {
                 }
             }
             .safeAreaInset(edge: .bottom) {
-                if selecting { selectionBar }
+                if selecting { selectionBar } else { backBar }
             }
             .confirmationDialog(L("%d 枚のスライスを捨てますか？", picked.count),
                                 isPresented: $confirmDeletePicked, titleVisibility: .visible) {
@@ -126,6 +146,69 @@ struct GalleryView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+
+    private static let gridSpace = "gallery.grid"
+
+    /// 横スワイプ（左右どちらでも）で鏡にもどる。縦のスクロールとは向きで見分ける。
+    private var swipeBack: some Gesture {
+        DragGesture(minimumDistance: 30)
+            .onEnded { value in
+                let dx = value.translation.width, dy = value.translation.height
+                if abs(dx) > 90, abs(dx) > abs(dy) * 2 { dismiss() }
+            }
+    }
+
+    /// 選択モードで、指をすべらせた範囲（並び順で始点から今の位置まで）をまとめて選ぶ／外す。
+    private var selectDrag: some Gesture {
+        DragGesture(minimumDistance: 12, coordinateSpace: .named(Self.gridSpace))
+            .onChanged { value in
+                let list = flat
+                if dragSelect == nil {
+                    // 動き始めの向きで決める：横なら選ぶ操作、縦ならスクロールに任せる
+                    let dx = abs(value.translation.width), dy = abs(value.translation.height)
+                    guard let index = sliceIndex(at: value.startLocation, in: list) else {
+                        dragSelect = DragSelect(active: false, anchor: 0, adding: true, base: picked)
+                        return
+                    }
+                    let adding = !picked.contains(list[index].id)
+                    dragSelect = DragSelect(active: dx > dy, anchor: index, adding: adding, base: picked)
+                }
+                guard let state = dragSelect, state.active,
+                      let current = sliceIndex(at: value.location, in: list) else { return }
+                let range = min(state.anchor, current)...max(state.anchor, current)
+                let ids = Set(list[range].map(\.id))
+                let next = state.adding ? state.base.union(ids) : state.base.subtracting(ids)
+                if next != picked {
+                    picked = next
+                    UISelectionFeedbackGenerator().selectionChanged()
+                }
+            }
+            .onEnded { _ in dragSelect = nil }
+    }
+
+    private func sliceIndex(at point: CGPoint, in list: [Slice]) -> Int? {
+        list.firstIndex { cellFrames[$0.id]?.contains(point) == true }
+    }
+
+    /// ふだんの下の帯：親指で届く「鏡にもどる」。下へスワイプしても戻る。
+    private var backBar: some View {
+        Button { dismiss() } label: {
+            Label(L("鏡にもどる"), systemImage: "chevron.down")
+                .font(.subheadline.weight(.bold))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+                .contentShape(.rect)
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .background(.ultraThinMaterial)
+        .simultaneousGesture(
+            DragGesture(minimumDistance: 15)
+                .onEnded { value in
+                    if value.translation.height > 40 { dismiss() }
+                }
+        )
     }
 
     /// 選択モードの下の帯：選んだ枚数と「捨てる」。
@@ -187,6 +270,9 @@ struct GalleryView: View {
                 .contentShape(.rect)
         }
         .buttonStyle(.plain)
+        .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(Self.gridSpace)) } action: { frame in
+            cellFrames[slice.id] = frame
+        }
         .accessibilityAddTraits(selecting && isPicked ? .isSelected : [])
     }
 
