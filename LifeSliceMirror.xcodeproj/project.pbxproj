@@ -3,13 +3,10 @@
 	archiveVersion = 1;
 	classes = {
 	};
-	objectVersion = 46;
+	objectVersion = 54;
 	objects = {
 
 /* Begin PBXBuildFile section */
-		FC1C823571EA09CF6D7CD610 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */; };
-		7287F9C2C310969895EEFA5F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */; };
-		8B8664D8190AAE365ED403F1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */; };
 		1714ABDC0992B17D06C0F452 /* MirrorCaptureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */; };
 		1A6793F8D74AFD5121454414 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = AAF430E86CD44CC56AECFC9B /* InfoPlist.strings */; };
 		1AF0EFFBCF9244411A0E466E /* LifeSliceCaptureExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0152C397F30DF4BC5CF14FA0 /* LifeSliceCaptureExtension.swift */; };
@@ -30,16 +27,19 @@
 		68E4A039553415F7DCF4DD3D /* StillnessDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBC0BE39C7C2A6559C681A30 /* StillnessDetector.swift */; };
 		6927A6AA319CDE148E1EDA3F /* MirrorMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2881EB5C177A872A01CBA76E /* MirrorMark.swift */; };
 		6D2186BDC9A6771C60843F4F /* LifeSliceCapture.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = 5B9B312A1F111D2CD329B8D8 /* LifeSliceCapture.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		7287F9C2C310969895EEFA5F /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */; };
 		7530D05CA096C322C7F36A01 /* CameraEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FCB9BA464AD62F0BEBEA436 /* CameraEngine.swift */; };
 		756A0F6B47B18AF8B5885401 /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEB3726BE01942E31843E16E /* L10n.swift */; };
 		7805152E6EA4F5191EB43795 /* MirrorCaptureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */; };
 		7DB3EE215571E573CE11416E /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4C13825461CBC1155FC98E8C /* Localizable.strings */; };
 		7FB959205DAAFE5ABAB9CD28 /* MirrorLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC028F9A8C1209232E204078 /* MirrorLaunch.swift */; };
+		8B8664D8190AAE365ED403F1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */; };
 		8D16DB4AF346035C8BEEE633 /* ReelOptions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42568D347E6EFD8431CF8C30 /* ReelOptions.swift */; };
 		8EA5E56182C4C83A5A8E2B14 /* SliceDirector.swift in Sources */ = {isa = PBXBuildFile; fileRef = 73EA3CDDD12DF0550D3ACA2D /* SliceDirector.swift */; };
 		906BE374CB8AC758C56B725E /* CameraEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FCB9BA464AD62F0BEBEA436 /* CameraEngine.swift */; };
 		97D598FF7BC81861101737BC /* Prefs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70F4959D534C830EDD2BDB0A /* Prefs.swift */; };
 		A2293708FAE170D3BCDC6C9D /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C77D183108625A21069B1C7E /* AppGroup.swift */; };
+		A289D4C016A3C1D88AAA6FD2 /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1949C044DEEF3ED228D36DE8 /* ConsentView.swift */; };
 		A303C025E3272829C8FE6D42 /* MirrorMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2881EB5C177A872A01CBA76E /* MirrorMark.swift */; };
 		A38EEDAEA8245D1F2D579FE7 /* Symbols.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 47B67B62EB37C8CFFAF405C1 /* Symbols.xcassets */; };
 		A395EB2F659374D4B3A113FD /* SliceStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4171A12DA767807A110450C /* SliceStore.swift */; };
@@ -52,7 +52,6 @@
 		D2DCD5D5C57454642F3A9AA5 /* StillnessDetector.swift in Sources */ = {isa = PBXBuildFile; fileRef = CBC0BE39C7C2A6559C681A30 /* StillnessDetector.swift */; };
 		D56D9737673F406F94579A7B /* MirrorLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC028F9A8C1209232E204078 /* MirrorLaunch.swift */; };
 		D939E5228001B2818311EBB5 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = FB47FEBF8015DDBD25C43121 /* SettingsView.swift */; };
-		A289D4C016A3C1D88AAA6FD2 /* ConsentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1949C044DEEF3ED228D36DE8 /* ConsentView.swift */; };
 		E2DA3A8CAEDF13C18933E5A8 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4C13825461CBC1155FC98E8C /* Localizable.strings */; };
 		E408A572D55EDB0929CE2364 /* MirrorMark.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2881EB5C177A872A01CBA76E /* MirrorMark.swift */; };
 		E79B524BD99584106905A4A7 /* MirrorCaptureIntent.swift in Sources */ = {isa = PBXBuildFile; fileRef = A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */; };
@@ -62,6 +61,7 @@
 		F6542F05C2DB347DC694F496 /* MirrorLaunch.swift in Sources */ = {isa = PBXBuildFile; fileRef = CC028F9A8C1209232E204078 /* MirrorLaunch.swift */; };
 		F67918B5A89219DFC68B10CA /* SurpriseBuffer.swift in Sources */ = {isa = PBXBuildFile; fileRef = 52B3552838F44C957013228E /* SurpriseBuffer.swift */; };
 		FBD5D33C2ADFADBD73A5F657 /* LifeSliceMirrorApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA7C0E7FDDE72AAC35422D6F /* LifeSliceMirrorApp.swift */; };
+		FC1C823571EA09CF6D7CD610 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -107,15 +107,14 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
-		D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
-		279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		0152C397F30DF4BC5CF14FA0 /* LifeSliceCaptureExtension.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = LifeSliceCaptureExtension.swift; sourceTree = "<group>"; };
 		03C0BD874B1261EECD7A7AFD /* PhotoAlbum.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PhotoAlbum.swift; sourceTree = "<group>"; };
 		071351EC613F312A48717B67 /* App-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "App-Info.plist"; sourceTree = "<group>"; };
 		0A262DF749BAA35CB05269A2 /* Signing.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; path = Signing.xcconfig; sourceTree = "<group>"; };
 		0B6879C36B21783E4B6FF01D /* App.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		1102DC36E7823EDC53CA4475 /* generate_project.rb */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.script.ruby; path = generate_project.rb; sourceTree = "<group>"; };
+		1949C044DEEF3ED228D36DE8 /* ConsentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
+		279EEC0F9B84CA5588106B71 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		2881EB5C177A872A01CBA76E /* MirrorMark.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirrorMark.swift; sourceTree = "<group>"; };
 		42568D347E6EFD8431CF8C30 /* ReelOptions.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReelOptions.swift; sourceTree = "<group>"; };
 		47B67B62EB37C8CFFAF405C1 /* Symbols.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Symbols.xcassets; sourceTree = "<group>"; };
@@ -136,6 +135,7 @@
 		8F86F2DB1A739E051DABEB12 /* LifeSliceWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = LifeSliceWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		9E3FB99CAC2D69365A32A5AD /* CandidScorer.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = CandidScorer.swift; sourceTree = "<group>"; };
 		A9DAEAFB039CE228629B7D95 /* MirrorCaptureIntent.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirrorCaptureIntent.swift; sourceTree = "<group>"; };
+		B25FF8ADBE84FD4B0DB36825 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		B4171A12DA767807A110450C /* SliceStore.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SliceStore.swift; sourceTree = "<group>"; };
 		BA585AA3D7D7511BC9589E00 /* ja */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		BE37AF601ECCFC3C162D4125 /* ReelHistoryView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReelHistoryView.swift; sourceTree = "<group>"; };
@@ -144,6 +144,7 @@
 		CBC0BE39C7C2A6559C681A30 /* StillnessDetector.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = StillnessDetector.swift; sourceTree = "<group>"; };
 		CC028F9A8C1209232E204078 /* MirrorLaunch.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MirrorLaunch.swift; sourceTree = "<group>"; };
 		CEB3726BE01942E31843E16E /* L10n.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		D7CE76CACC2FF693932B1E01 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		D81D43D63C5C0FFD39D1215E /* en */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		D99E145BBC95F56116D2F2ED /* Widgets.entitlements */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.entitlements; path = Widgets.entitlements; sourceTree = "<group>"; };
 		DA25DF062F6164E6F56E1E4D /* Capture-Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = "Capture-Info.plist"; sourceTree = "<group>"; };
@@ -152,7 +153,6 @@
 		F48AE1C1419306E0F18D00C7 /* Theme.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		F7396DE976AA7F384EEECE38 /* ReelArchive.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ReelArchive.swift; sourceTree = "<group>"; };
 		FB47FEBF8015DDBD25C43121 /* SettingsView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
-		1949C044DEEF3ED228D36DE8 /* ConsentView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ConsentView.swift; sourceTree = "<group>"; };
 		FCD651B4D2974195C0375642 /* LifeSliceMirror.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LifeSliceMirror.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -393,8 +393,9 @@
 		8A6E29DC70DE0E225C48FF13 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
+				BuildIndependentTargetsInParallel = YES;
 				LastSwiftUpdateCheck = 2600;
-				LastUpgradeCheck = 2600;
+				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					0A574F4591C31BAD0A960893 = {
 						ProvisioningStyle = Automatic;
@@ -404,7 +405,6 @@
 						ProvisioningStyle = Automatic;
 					};
 					EA897F1D80F5026E8A726C68 = {
-						DevelopmentTeam = LT8Z29NSK3;
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -577,11 +577,11 @@
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
@@ -590,9 +590,13 @@
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -607,6 +611,7 @@
 			baseConfigurationReference = 0A262DF749BAA35CB05269A2 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -637,9 +642,12 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_DYNAMIC_NO_PIC = NO;
 				GCC_NO_COMMON_BLOCKS = YES;
@@ -658,6 +666,7 @@
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
 				SWIFT_VERSION = 5.0;
@@ -675,9 +684,14 @@
 				INFOPLIST_FILE = "Config/Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID).widgets";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror.widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -693,15 +707,19 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Capture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID).capture";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror.capture";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -721,11 +739,11 @@
 				CODE_SIGN_ENTITLEMENTS = Config/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/App-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
+				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
 				INFOPLIST_KEY_NSPhotoLibraryUsageDescription = "Used to save slices and exported reels to the LifeSlice Mirror album.";
@@ -734,9 +752,13 @@
 				INFOPLIST_KEY_UIStatusBarStyle = UIStatusBarStyleLightContent;
 				INFOPLIST_KEY_UISupportedInterfaceOrientations = UIInterfaceOrientationPortrait;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID)";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -756,9 +778,14 @@
 				INFOPLIST_FILE = "Config/Widgets-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID).widgets";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror.widgets";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
@@ -774,6 +801,7 @@
 			baseConfigurationReference = 0A262DF749BAA35CB05269A2 /* Signing.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_LOCALIZABILITY_NONLOCALIZED = YES;
 				CLANG_ANALYZER_NONNULL = YES;
 				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
 				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
@@ -804,9 +832,12 @@
 				CLANG_WARN_UNREACHABLE_CODE = YES;
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_C_LANGUAGE_STANDARD = gnu11;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
@@ -818,7 +849,9 @@
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
 				PRODUCT_NAME = "$(TARGET_NAME)";
-				SWIFT_OPTIMIZATION_LEVEL = "-Owholemodule";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
 				SWIFT_VERSION = 5.0;
 			};
 			name = Release;
@@ -829,15 +862,19 @@
 				CLANG_ENABLE_OBJC_WEAK = NO;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = LT8Z29NSK3;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = "Config/Capture-Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = LifeSlice;
 				INFOPLIST_KEY_NSCameraUsageDescription = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.0;
-				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks @executable_path/../../Frameworks";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
 				MARKETING_VERSION = 1.0;
 				PRODUCT_BUNDLE_IDENTIFIER = "$(LS_BUNDLE_ID).capture";
+				"PRODUCT_BUNDLE_IDENTIFIER[sdk=iphoneos*]" = "im.yuya.lifeslice-mirror.capture";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SDKROOT = iphoneos;
 				SKIP_INSTALL = YES;
