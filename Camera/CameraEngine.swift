@@ -146,6 +146,9 @@ final class CameraEngine: NSObject, ObservableObject {
             return
         }
 
+        // カメラを動かしている間も、撮れた合図の振動が鳴るように
+        try? AVAudioSession.sharedInstance().setAllowHapticsAndSystemSoundsDuringRecording(true)
+
         session.beginConfiguration()
         session.sessionPreset = session.canSetSessionPreset(.hd1920x1080) ? .hd1920x1080 : .high
 

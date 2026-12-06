@@ -121,7 +121,13 @@ struct MirrorView: View {
                 withAnimation(.easeOut(duration: 0.4)) { plusOne = false }
             }
         }
-        .sensoryFeedback(.impact(weight: .light), trigger: quietMode ? 0 : director.savedTick)
+        // 撮れた合図の振動。軽い impact だと気づけないほど弱いので、はっきりした「成功」の振動にする
+        .onChange(of: director.savedTick) { _, _ in
+            guard !quietMode else { return }
+            let haptic = UINotificationFeedbackGenerator()
+            haptic.prepare()
+            haptic.notificationOccurred(.success)
+        }
         .onChange(of: lightOn) { _, on in ScreenLight.set(on: on) }
         .onAppear {
             engine.backgroundBlur = backgroundBlur
