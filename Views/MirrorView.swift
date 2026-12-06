@@ -321,8 +321,8 @@ struct MirrorView: View {
                 showSettings = true
             }
         }
-        .overlay {
-            // 状態のひとこと（一時停止中／左右を切り替えた直後）
+        .overlay(alignment: .top) {
+            // 状態のひとこと（一時停止中／左右を切り替えた直後）。ボタンと重ならないよう、上の帯のすぐ下に出す
             if engine.isFrozen {
                 statusCapsule(L("とめています"), symbol: "pause.fill")
             } else if let modeToast {
@@ -358,7 +358,11 @@ struct MirrorView: View {
             .font(.caption.weight(.bold))
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
-            .glassCapsule()
+            .foregroundStyle(.white)
+            // ボタン（ガラス）と見分けがつくよう、黒い半透明にする
+            .background(Color.black.opacity(0.55), in: .capsule)
+            .overlay(Capsule().strokeBorder(Color.white.opacity(0.15), lineWidth: 0.5))
+            .offset(y: 60)
             .allowsHitTesting(false)
     }
 
