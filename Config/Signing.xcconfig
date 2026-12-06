@@ -8,6 +8,6 @@
 // App Group が「group.<LS_BUNDLE_ID>」に自動でそろいます。
 
 DEVELOPMENT_TEAM =
-LS_BUNDLE_ID = app.lifeslice.mirror
+LS_BUNDLE_ID = im.yuya.lifeslice-mirror
 
 #include? "Local.xcconfig"
