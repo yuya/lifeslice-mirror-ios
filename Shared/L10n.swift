@@ -236,7 +236,7 @@ enum L10n {
         "このアプリが写真をどこかへ送ることはありません。写真アプリにも保存するのは、設定でオンにしたときだけです。自動撮影はいつでも設定でやめられ、撮った写真は 1 枚ずつでもまとめてでも消せます。": "The app never sends your photos anywhere. It saves to the Photos app only if you turn that on in Settings. You can stop auto capture in Settings at any time, and delete photos one by one or all at once.",
         "同意して自動撮影を使う": "Agree and use auto capture",
         "写ったもの・共有したものの責任は、使う人にあります": "You are responsible for what gets captured and what you share",
-        "自動撮影は、あなたが意図しない瞬間を撮ります。職場の画面や書類、他の人など、人に見せてはいけないものが写ることがあります。写真を保存・共有するかはあなたが決めることで、その結果（勤務先や第三者とのトラブルを含む）はあなたの責任になります。撮影が禁止されている場所や職場では、自動撮影をオフにしてください。": "Auto capture takes moments you did not choose. Things that should not be seen, such as screens or documents at work or other people, may end up in a photo. Whether to save or share a photo is your decision, and the consequences, including trouble with your employer or others, are your responsibility. Turn auto capture off at work and wherever photography is not allowed.",
+        "自動撮影は、あなたが意図しない瞬間を撮ります。職場の画面や書類、他の人など、人に見せてはいけないものが写ることがあります。写真を保存・共有するかはあなたが決めることで、開発者は関与しません。その結果（勤務先や第三者とのトラブルを含む）はあなたの責任になります。撮影が禁止されている場所や職場では、自動撮影をオフにしてください。": "Auto capture takes moments you did not choose. Things that should not be seen, such as screens or documents at work or other people, may end up in a photo. Whether to save or share a photo is your decision, and the developer takes no part in it. The consequences, including trouble with your employer or others, are your responsibility. Turn auto capture off at work and wherever photography is not allowed.",
         "利用規約を読み、内容に同意します": "I have read and agree to the Terms of Use",
         "全文を読む": "Read terms",
         "利用規約": "Terms of Use",
