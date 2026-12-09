@@ -88,7 +88,7 @@ per_target = {
     'PRODUCT_NAME' => '$(TARGET_NAME)',
     'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon',
     # 設定画面で選べる別のアイコン（鏡文字の LIFE / SLICE）
-    'ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES' => 'AppIconMirrorType',
+    'ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES' => 'AppIconMirrorType AppIconHandSilver AppIconHandFrosted',
     'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME' => 'AccentColor',
     'CODE_SIGN_ENTITLEMENTS' => 'Config/App.entitlements',
     'INFOPLIST_FILE' => 'Config/App-Info.plist',   # 自動生成分に URL スキームを足す

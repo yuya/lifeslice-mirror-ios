@@ -84,6 +84,8 @@ enum L10n {
         "ホーム画面のアイコン": "Home Screen icon",
         "手鏡": "Hand mirror",
         "鏡文字": "Mirror type",
+        "手鏡・銀": "Silver mirror",
+        "手鏡・曇り": "Frosted mirror",
         "ピクセル化（ドットを粗く）": "Pixelate (chunky dots)",
         "自動撮影オフ": "Auto capture off",
         "自動撮影オフ。ただの鏡として使っています": "Auto capture off. Working as a plain mirror",

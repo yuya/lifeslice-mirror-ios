@@ -301,11 +301,13 @@ private struct AppIconPicker: View {
     private let options = [
         Option(id: nil, preview: "IconPreviewDefault", label: L("手鏡")),
         Option(id: "AppIconMirrorType", preview: "IconPreviewMirrorType", label: L("鏡文字")),
+        Option(id: "AppIconHandSilver", preview: "IconPreviewHandSilver", label: L("手鏡・銀")),
+        Option(id: "AppIconHandFrosted", preview: "IconPreviewHandFrosted", label: L("手鏡・曇り")),
     ]
     @State private var current = UIApplication.shared.alternateIconName
 
     var body: some View {
-        HStack(spacing: 20) {
+        HStack(spacing: 14) {
             ForEach(options) { option in
                 Button {
                     guard option.id != current else { return }
