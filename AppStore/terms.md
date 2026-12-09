@@ -1,0 +1,151 @@
+# LifeSlice Mirror 利用規約 / Terms of Use
+
+アプリ内（Views/ConsentView.swift の `Terms`）と同じ文面です。変えるときは両方を直し、`Terms.version` を上げてください。
+
+## 日本語
+
+制定日 2026年12月10日（第1版）
+
+### 第1条（この規約について）
+
+1. この規約は、LifeSlice Mirror（以下「本アプリ」）の開発者（以下「開発者」）と、本アプリを使う方（以下「利用者」）との間で、本アプリの利用条件を定めるものです。
+
+2. 本アプリの自動撮影機能は、利用者がこの規約に同意した場合に限り使えます。利用者は、同意の画面でチェックを入れて同意のボタンを押すことにより、この規約の内容に同意し、これを本アプリの利用に関する契約の内容とすることに合意します。
+
+3. 利用者が未成年の場合は、親権者などの法定代理人の同意を得たうえで同意してください。
+
+### 第2条（自動撮影のしくみ）
+
+1. 自動撮影機能は、インカメラに顔が映って端末の動きが止まったときなどに、利用者が撮影の操作をしなくても自動で画像を保存する機能です。どの瞬間が撮られるかを利用者があらかじめ選ぶことはできず、利用者の意図しない瞬間が撮られることが、この機能の本来の性質です。
+
+2. 画像には、利用者の顔だけでなく、背景や周りにあるもの（他の人、住まいの中、パソコンやスマートフォンの画面、書類、その他、人に見せるべきでない情報を含みます）が写ることがあります。
+
+3. 撮影された画像は利用者の端末の中にだけ保存され、本アプリがこれを開発者その他の第三者に送信することはありません。開発者は、利用者が撮影した画像を見ること、取得すること、管理することができません。
+
+4. 自動撮影をしている間は、画面に「自動撮影オン」の表示が出ます。利用者は、自動撮影をいつでも画面上の表示または設定で止めることができ、撮った画像をいつでも削除できます。
+
+### 第3条（利用者の責任）
+
+1. 自動撮影を使うかどうか、いつ・どこで使うか、撮影の範囲に何が映るかは、利用者が自ら判断し、管理するものとします。
+
+2. 撮影された画像を、写真アプリへの保存、書き出し、送信、SNS などへの投稿その他の方法で端末の外に出すこと（以下「共有等」）は、すべて利用者自身の判断と操作によって行われる、利用者の行為です。共有等をするかどうかを決めること、共有等の前に画像に何が写っているかを確かめることは、利用者の責任とします。
+
+3. 利用者は、本アプリの利用と共有等にあたり、他人の肖像権・プライバシー・著作権その他の権利を侵害しないこと、勤務先や取引先の秘密情報や個人情報を漏らさないこと、勤務先の就業規則や秘密保持の約束、撮影を禁止・制限している場所の決まりその他の法令や約束を守ることについて、自ら責任を負います。撮影が禁止または制限されている場所（職場を含みます）では、自動撮影をオフにしてください。
+
+4. 共有等その他の利用者の行為によって、利用者と第三者（勤務先、取引先、写り込んだ人などを含みます）との間に紛争が生じたときは、利用者が自らの責任と費用で解決するものとします。
+
+### 第4条（禁止事項）
+
+利用者は、次のことをしてはいけません。
+
+(1) 他人を、その人の同意なく撮影する目的で本アプリを使うこと（隠し撮りや、他人の端末で本アプリを無断で動かすことを含みます）
+
+(2) 法令もしくは公序良俗に反する目的、または利用者が負っている秘密保持義務に反する目的で本アプリを使うこと
+
+(3) 第三者の権利を侵害する目的で本アプリを使うこと
+
+### 第5条（開発者の責任）
+
+1. 開発者は、自動撮影機能が利用者の望む瞬間を撮ること、または望まない瞬間を撮らないことを約束するものではありません（第2条1項のとおり、意図しない瞬間を撮ることがこの機能の性質です）。
+
+2. 共有等は利用者の行為であり、開発者は共有等に関与しません。
+
+3. 開発者の責めに帰すべき事由によって利用者に損害が生じた場合、開発者はその損害を賠償します。ただし、開発者の故意または重大な過失による場合を除き（すなわち、開発者の軽過失による場合に限り）、開発者が賠償するのは現実に生じた直接かつ通常の損害に限られ、その額は1万円を上限とします。
+
+### 第6条（利用者による賠償）
+
+利用者の責めに帰すべき事由による規約違反または第三者の権利の侵害によって、開発者が第三者から請求を受けたときは、利用者は自らの責任と費用でこれを解決するものとし、開発者に損害（相当な範囲の弁護士費用を含みます）が生じたときは、これを賠償するものとします。
+
+### 第7条（同意の記録）
+
+利用者が同意した日時と、同意した規約の版は、利用者の端末に記録されます。この記録は開発者に送信されません。
+
+### 第8条（規約の変更）
+
+開発者は、民法第548条の4の定めに従い、この規約を変更することがあります。その場合は、変更の効力が生じる日と変更後の内容を、効力が生じる日より前に本アプリ内または Web ページで知らせます。利用者に重要な影響がある変更をしたときは、本アプリ内であらためて同意をお願いし、同意するまで自動撮影は動きません。
+
+### 第9条（一部が無効な場合）
+
+この規約のある条項またはその一部が、消費者契約法その他の法令により無効または取り消されるものとされた場合でも、この規約の残りの部分は引き続き効力を持ちます。
+
+### 第10条（準拠法・裁判所）
+
+1. この規約は日本法に従って解釈されます。
+
+2. 本アプリに関して開発者と利用者との間で紛争が生じたときは、開発者の住所地を管轄する地方裁判所または簡易裁判所を第一審の専属的合意管轄裁判所とします。
+
+3. 日本国外に住む利用者に対して、住んでいる国または地域の法律が、合意によっても排除できない権利を認めている場合は、この規約はその権利を妨げません。
+
+## English
+
+Effective December 10, 2026 (version 1)
+
+### 1. About these terms
+
+1.1 These terms set out the conditions for using LifeSlice Mirror ("the app") between the developer of the app ("the developer") and you, the person using it.
+
+1.2 You may use the app's auto capture only if you agree to these terms. By checking the box and tapping the agree button on the consent screen, you agree to these terms and agree that they form the contract for your use of the app.
+
+1.3 If you are a minor, get the consent of a parent or legal guardian before you agree.
+
+### 2. How auto capture works
+
+2.1 Auto capture saves an image automatically, without you pressing any button, for example when your face is in view of the front camera and the device stops moving. You cannot choose in advance which moment is captured. Capturing moments you did not intend is the nature of this feature.
+
+2.2 Images may show not only your face but also your surroundings, including other people, the inside of your home, computer or phone screens, documents, and any other information that should not be shown to others.
+
+2.3 Images are stored only on your device. The app never sends them to the developer or anyone else. The developer cannot see, obtain or manage any image you capture.
+
+2.4 While auto capture is running, the screen shows an "Auto capture on" badge. You can stop auto capture at any time from the screen or in Settings, and you can delete captured images at any time.
+
+### 3. Your responsibilities
+
+3.1 You decide and control whether to use auto capture, when and where you use it, and what is within the camera's view.
+
+3.2 Taking images off your device, by saving them to Photos, exporting, sending, posting to social media or any other means ("sharing"), is always your own act, carried out by your own decision and operation. Deciding whether to share, and checking what an image shows before you share it, is your responsibility.
+
+3.3 You are responsible for making sure that your use of the app and your sharing do not infringe anyone's portrait, privacy, copyright or other rights, do not disclose confidential or personal information of your employer or business partners, and comply with your employer's rules, any confidentiality obligations, the rules of places where photography is prohibited or restricted, and all other laws and agreements. Turn auto capture off in places where photography is prohibited or restricted, including your workplace.
+
+3.4 If a dispute arises between you and a third party (including your employer, business partners or people who appear in an image) because of your sharing or other actions, you will resolve it at your own responsibility and expense.
+
+### 4. Prohibited use
+
+You must not:
+
+(1) use the app to photograph anyone without their consent (including covert photography or running the app on another person's device without permission);
+
+(2) use the app for any purpose that breaks the law or public order, or breaches a confidentiality obligation you owe;
+
+(3) use the app to infringe the rights of any third party.
+
+### 5. The developer's liability
+
+5.1 The developer does not promise that auto capture will capture the moments you want, or that it will not capture moments you do not want (as stated in 2.1, capturing unintended moments is the nature of this feature).
+
+5.2 Sharing is your act, and the developer takes no part in it.
+
+5.3 If you suffer loss for which the developer is responsible, the developer will compensate you for it. However, except where the loss is caused by the developer's intent or gross negligence (that is, only where it is caused by the developer's ordinary negligence), compensation is limited to direct and ordinary loss actually incurred, up to 10,000 Japanese yen.
+
+### 6. Your liability to the developer
+
+If the developer receives a claim from a third party because you, through your fault, breached these terms or infringed a third party's rights, you will resolve it at your own responsibility and expense, and compensate the developer for any resulting loss, including reasonable attorney's fees.
+
+### 7. Record of consent
+
+The date and time you agreed and the version of the terms you agreed to are recorded on your device. This record is not sent to the developer.
+
+### 8. Changes to these terms
+
+The developer may change these terms in accordance with Article 548-4 of the Civil Code of Japan. Before a change takes effect, the developer will announce the effective date and the new terms in the app or on a web page. For a change that significantly affects you, the app will ask for your consent again, and auto capture will not run until you agree.
+
+### 9. Severability
+
+If any provision of these terms, or any part of it, is held invalid or voidable under the Consumer Contract Act or any other law, the rest of these terms remains in effect.
+
+### 10. Governing law and courts
+
+10.1 These terms are governed by the laws of Japan.
+
+10.2 Any dispute between you and the developer about the app shall be subject to the exclusive jurisdiction, in the first instance, of the district court or summary court that has jurisdiction over the developer's address.
+
+10.3 If you live outside Japan and the law of your country or region gives you rights that cannot be waived by agreement, nothing in these terms limits those rights.

@@ -23,6 +23,7 @@ struct SettingsView: View {
     /// 自動撮影に同意した時刻（0 なら未同意）
     @AppStorage(Prefs.Key.consentGrantedAt) private var consentGrantedAt = 0.0
     @State private var showConsent = false
+    @State private var showTerms = false
     @State private var confirmWithdraw = false
 
     private var consented: Bool { consentGrantedAt > 0 }
@@ -212,6 +213,16 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Button(L("利用規約を読む")) { showTerms = true }
+                } header: {
+                    Text(L("利用規約"))
+                } footer: {
+                    Text(consented
+                         ? L("第 %@ 版（%@）に同意しています。", Terms.version, Terms.effective)
+                         : L("第 %@ 版（%@）。自動撮影を使うときに同意をお願いしています。", Terms.version, Terms.effective))
+                }
+
+                Section {
                     Picker(L("言語"), selection: $language) {
                         Text(L("iPhone の設定に合わせる")).tag("system")
                         Text("日本語").tag("ja")
@@ -266,6 +277,7 @@ struct SettingsView: View {
             } message: {
                 Text(L("これからは自動で撮りません。これまでのスライスとリールは残ります。"))
             }
+            .sheet(isPresented: $showTerms) { TermsView() }
             .sheet(isPresented: $showConsent) {
                 ConsentView { agreed in
                     if agreed {

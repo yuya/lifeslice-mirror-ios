@@ -17,6 +17,7 @@ App Store Connect の欄の順に並べています。日本語と英語（U.S.�
 | App のプライバシー | 「データの収集なし」（Data Not Collected）。トラッキングなし |
 | 輸出コンプライアンス | 暗号化なし（Info.plist に ITSAppUsesNonExemptEncryption = NO 済み） |
 | サポート URL | 要用意（例: GitHub Pages のページか、リポジトリの Issues） |
+| 利用規約（EULA） | App Store Connect の「使用許諾契約（EULA）」にカスタム EULA として `AppStore/terms.md` の文面を入れる。同じ文面を Web ページにも置く |
 | プライバシーポリシー URL | 要用意（下の「プライバシーポリシー」を GitHub Pages などに置く） |
 
 ---

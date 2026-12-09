@@ -12,6 +12,8 @@ struct MirrorView: View {
     /// オンのときは振動だけ止める。白く光る合図と「+1」、「自動撮影オン」は消せない（2.5.14）。
     @AppStorage(Prefs.Key.quietMode) private var quietMode = false
     @AppStorage(Prefs.Key.consentAnswered) private var consentAnswered = false
+    /// 同意した利用規約の版。版が上がったら説明画面をもう一度出す。
+    @AppStorage(Prefs.Key.termsVersion) private var termsVersion = ""
     @AppStorage(Prefs.Key.backgroundBlur) private var backgroundBlur = false
     @AppStorage(Prefs.Key.wideView) private var wideView = false
     @AppStorage(Prefs.Key.slicing) private var slicing = true
@@ -145,7 +147,7 @@ struct MirrorView: View {
         .onChange(of: scenePhase) { _, phase in ScreenLight.set(on: lightOn && phase == .active) }
         .onDisappear { ScreenLight.set(on: false) }
         // 初回：自動撮影のしくみを説明して同意をもらう。答えるまでカメラは動かさない（SliceDirector.reconcile）。
-        .fullScreenCover(isPresented: Binding(get: { !consentAnswered }, set: { _ in })) {
+        .fullScreenCover(isPresented: Binding(get: { !consentAnswered || (CaptureConsent.grantedAt != nil && termsVersion != Terms.version) }, set: { _ in })) {
             ConsentView { agreed in
                 if agreed { CaptureConsent.grant() } else { CaptureConsent.withdraw() }
                 consentAnswered = true

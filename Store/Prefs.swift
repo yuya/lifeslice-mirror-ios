@@ -22,6 +22,7 @@ enum Prefs {
         static let language = "app.language"             // "system" / "ja" / "en"
         static let consentGrantedAt = "consent.autoCapture.grantedAt" // 自動撮影に同意した時刻（0 なら未同意）
         static let consentAnswered = "consent.autoCapture.answered"   // 初回の説明に答えたか（使わないを選んでも true）
+        static let termsVersion = "consent.terms.version"             // 同意した利用規約の版（Terms.version）
         static let pendingDriftNotice = "notice.pendingDrift"         // 立ち去りスライスのうち、まだ知らせていない枚数
     }
 
@@ -91,14 +92,20 @@ enum CaptureConsent {
         return time > 0 ? Date(timeIntervalSince1970: time) : nil
     }
 
-    static var isGranted: Bool { grantedAt != nil }
+    static var isGranted: Bool { grantedAt != nil && !needsReconsent }
+
+    /// 同意したあとで利用規約の版が上がった。同意し直すまで自動では撮らず、説明画面をもう一度出す。
+    static var needsReconsent: Bool {
+        grantedAt != nil && ud.string(forKey: Prefs.Key.termsVersion) != Terms.version
+    }
 
     /// 初回の説明画面に答えたか（「使わない」を選んだときも true）。答えるまでカメラは動かさない。
-    static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) }
+    static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) && !needsReconsent }
 
     /// 同意する。スライス集めもオンにする（同意＝自動撮影を使いたい、なので）。
     static func grant() {
         ud.set(Date().timeIntervalSince1970, forKey: Prefs.Key.consentGrantedAt)
+        ud.set(Terms.version, forKey: Prefs.Key.termsVersion)
         ud.set(true, forKey: Prefs.Key.consentAnswered)
         ud.set(true, forKey: Prefs.Key.slicing)
         syncLockedCapture()
