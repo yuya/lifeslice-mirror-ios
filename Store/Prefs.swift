@@ -23,13 +23,19 @@ enum Prefs {
         static let consentGrantedAt = "consent.autoCapture.grantedAt" // 自動撮影に同意した時刻（0 なら未同意）
         static let consentAnswered = "consent.autoCapture.answered"   // 初回の説明に答えたか（使わないを選んでも true）
         static let termsVersion = "consent.terms.version"             // 同意した利用規約の版（Terms.version）
+        static let guardPlaces = "guard.places"           // 自動撮影を止める場所（JSON）
+        static let guardInsideIDs = "guard.insideIDs"     // 最後に確かめたとき中にいた場所
+        static let guardMode = "guard.mode"               // 場所と集中モードの組み合わせ（either / both）
+        static let focusPause = "guard.focus.pause"       // 集中モードのフィルタで「自動撮影を止める」
+        static let focusBlur = "guard.focus.blur"         // 集中モードのフィルタで「背景ぼかしを強制」
         static let pendingDriftNotice = "notice.pendingDrift"         // 立ち去りスライスのうち、まだ知らせていない枚数
     }
 
     static let defaults: [String: Any] = [
         Key.preWindow: 3.0,
         Key.postWindow: 3.0,
-        Key.slicing: true,
+        // 自動撮影は、同意したうえで自分でオンにしたときだけ動く
+        Key.slicing: false,
         Key.backgroundBlur: false,
         Key.wideView: false,
         Key.autoSlice: true,
@@ -65,7 +71,8 @@ enum Prefs {
     static var postWindow: Double { ud.double(forKey: Key.postWindow) }
     static var slicing: Bool { ud.bool(forKey: Key.slicing) }
     /// 実際にスライスを集めてよいか。「スライスを集める」がオンで、かつ自動撮影に同意しているとき。
-    static var collecting: Bool { slicing && CaptureConsent.isGranted }
+    /// いま自動で撮ってよいか（同意済み・自分でオンにしている・場所や集中モードで止めていない）。
+    static var collecting: Bool { slicing && CaptureConsent.isGranted && !CaptureGuard.shared.pausesCapture }
     static var autoSlice: Bool { ud.bool(forKey: Key.autoSlice) }
     static var driftSlice: Bool { ud.bool(forKey: Key.driftSlice) }
     static var cooldown: Double { ud.double(forKey: Key.cooldown) }
@@ -102,12 +109,12 @@ enum CaptureConsent {
     /// 初回の説明画面に答えたか（「使わない」を選んだときも true）。答えるまでカメラは動かさない。
     static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) && !needsReconsent }
 
-    /// 同意する。スライス集めもオンにする（同意＝自動撮影を使いたい、なので）。
-    static func grant() {
+    /// 同意する。自動撮影をオンにするかは、同意の画面で利用者が自分で選ぶ（turnOn）。
+    static func grant(turnOn: Bool) {
         ud.set(Date().timeIntervalSince1970, forKey: Prefs.Key.consentGrantedAt)
         ud.set(Terms.version, forKey: Prefs.Key.termsVersion)
         ud.set(true, forKey: Prefs.Key.consentAnswered)
-        ud.set(true, forKey: Prefs.Key.slicing)
+        ud.set(turnOn, forKey: Prefs.Key.slicing)
         syncLockedCapture()
     }
 
@@ -122,7 +129,8 @@ enum CaptureConsent {
     /// カメラ用インテントの AppContext で「自動で撮ってよいか」を渡しておく。
     /// 同意・取り消し・「スライスを集める」の切り替えのたびと、起動のたびに呼ぶ。
     static func syncLockedCapture() {
-        let context = MirrorAppContext(autoCapture: Prefs.collecting)
+        let context = MirrorAppContext(autoCapture: Prefs.collecting,
+                                       forceBlur: CaptureGuard.shared.forcesBlur)
         Task {
             try? await MirrorCaptureIntent.updateAppContext(context)
         }

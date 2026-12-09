@@ -7,6 +7,8 @@ struct MirrorAppContext: Codable, Sendable {
     /// 自動で撮ってよいか（自動撮影に同意済み、かつ「スライスを集める」がオン）。
     /// 未設定（古い形式・一度もアプリで同意していない）は nil で、撮らない扱い。
     var autoCapture: Bool? = nil
+    /// 場所や集中モードで背景ぼかしを強制しているか（最後にアプリで判定した結果）。
+    var forceBlur: Bool? = nil
 }
 
 struct MirrorCaptureIntent: CameraCaptureIntent {

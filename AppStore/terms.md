@@ -18,13 +18,15 @@
 
 ### 第2条（自動撮影のしくみ）
 
-1. 自動撮影機能は、利用者が撮影の操作をしなくても、自動で画像を保存する機能です。たとえば、インカメラに顔が映って端末の動きが止まったとき、および1枚も撮れないまま本アプリを離れるときに撮影します。ロック画面やカメラコントロールから本アプリを開いたときも同様です。どの瞬間が撮られるかを利用者があらかじめ選ぶことはできず、利用者の意図しない瞬間が撮られることが、この機能の本来の性質です。
+1. 自動撮影機能は、利用者がこの規約に同意したうえで、自らオンにした場合に限り動作します。オンにしている間は、利用者が撮影の操作をしなくても、自動で画像を保存します。たとえば、インカメラに顔が映って端末の動きが止まったとき、および1枚も撮れないまま本アプリを離れるときに撮影します。ロック画面やカメラコントロールから本アプリを開いたときも同様です。どの瞬間が撮られるかを利用者があらかじめ選ぶことはできず、利用者の意図しない瞬間が撮られることが、この機能の本来の性質です。
 
 2. 画像には、利用者の顔だけでなく、背景や周りにあるもの（他の人、住まいの中、パソコンやスマートフォンの画面、書類、その他、人に見せるべきでない情報を含みます）が写ることがあります。
 
-3. 撮影された画像は利用者の端末に保存されます。本アプリが画像を開発者その他の第三者に送信することはなく、開発者は、利用者が撮影した画像を見ること、取得すること、管理することができません。ただし、利用者が iPhone の設定で iCloud バックアップや iCloud 写真などの機能を使っている場合、画像はその機能によって利用者のアカウントに保存されることがあります。
+3. 撮影された画像は利用者の端末に保存されます。本アプリが画像を開発者その他の第三者に送信することはなく、開発者は、利用者が撮影した画像を見ること、取得すること、管理することができません。本アプリ内の画像は、iCloud バックアップおよびパソコンへのバックアップの対象外としています。ただし、利用者が写真アプリに保存した画像は、利用者の設定により iCloud 写真などの機能で利用者のアカウントに保存されることがあります。
 
 4. 自動撮影をしている間は、画面に「自動撮影オン」の表示が出ます。利用者は、自動撮影をいつでも画面上の表示または設定で止めることができ、撮った画像をいつでも削除できます。
+
+5. 本アプリには、利用者が登録した場所にいる間や、利用者が選んだ集中モードの間に、自動撮影を止め、または背景ぼかしを強制する機能があります。この機能のために、位置情報を鏡を開いている間だけ端末の中で使い、記録も送信もしません。この機能は利用者の設定と、端末が得る位置情報の精度に依存するため、開発者はあらゆる場合に確実に作動することを約束するものではありません。
 
 ### 第3条（利用者の責任）
 
@@ -32,7 +34,7 @@
 
 2. 撮影された画像を、書き出し、送信、SNS などへの投稿その他の方法で他人が見られる状態にすること、写真アプリに保存すること（自動で保存する設定をオンにすることを含みます）、ホーム画面のウィジェットに表示させること（以下あわせて「共有等」）は、すべて利用者自身の判断と操作によって行われる、利用者の行為です。共有等をするかどうかを決めること、共有等の前に画像に何が写っているかを確かめることは、利用者の責任とします。
 
-3. 利用者は、本アプリの利用と共有等にあたり、他人の肖像権・プライバシー・著作権その他の権利を侵害しないこと、勤務先や取引先の秘密情報や個人情報を漏らさないこと、勤務先の就業規則や秘密保持の約束、撮影を禁止・制限している場所の決まりその他の法令や約束を守ることについて、自ら責任を負います。撮影が禁止または制限されている場所（職場を含みます）では、自動撮影をオフにしてください。
+3. 利用者は、本アプリの利用と共有等にあたり、他人の肖像権・プライバシー・著作権その他の権利を侵害しないこと、勤務先や取引先の秘密情報や個人情報を漏らさないこと、勤務先の就業規則や秘密保持の約束、撮影を禁止・制限している場所の決まりその他の法令や約束を守ることについて、自ら責任を負います。撮影が禁止または制限されている場所（職場を含みます）では、自動撮影をオフにするか、第2条5項の機能を設定してください。
 
 4. 共有等その他の利用者の行為によって、利用者と第三者（勤務先、取引先、写り込んだ人などを含みます）との間に紛争が生じたときは、利用者が自らの責任と費用で解決するものとします。
 
@@ -100,13 +102,15 @@ Effective December 10, 2026 (version 1)
 
 ### 2. How auto capture works
 
-2.1 Auto capture saves images automatically, without you pressing any button. For example, it captures when your face is in view of the front camera and the device stops moving, and when you leave the app without any image having been captured. The same applies when you open the app from the Lock Screen or with Camera Control. You cannot choose in advance which moment is captured. Capturing moments you did not intend is the nature of this feature.
+2.1 Auto capture runs only if you agree to these terms and turn it on yourself. While it is on, it saves images automatically, without you pressing any button. For example, it captures when your face is in view of the front camera and the device stops moving, and when you leave the app without any image having been captured. The same applies when you open the app from the Lock Screen or with Camera Control. You cannot choose in advance which moment is captured. Capturing moments you did not intend is the nature of this feature.
 
 2.2 Images may show not only your face but also your surroundings, including other people, the inside of your home, computer or phone screens, documents, and any other information that should not be shown to others.
 
-2.3 Images are stored on your device. The app never sends them to the developer or anyone else, and the developer cannot see, obtain or manage any image you capture. However, if you use features such as iCloud Backup or iCloud Photos in your iPhone settings, those features may store images in your account.
+2.3 Images are stored on your device. The app never sends them to the developer or anyone else, and the developer cannot see, obtain or manage any image you capture. Images inside the app are excluded from iCloud Backup and computer backups. However, images you save to Photos may be stored in your account by features such as iCloud Photos, depending on your settings.
 
 2.4 While auto capture is running, the screen shows an "Auto capture on" badge. You can stop auto capture at any time from the screen or in Settings, and you can delete captured images at any time.
+
+2.5 The app can pause auto capture or force background blur while you are at places you register or while a Focus you choose is on. For this, the app uses location only on the device and only while the mirror is open, and never records or sends it. Because this feature depends on your settings and on the accuracy of the location the device obtains, the developer does not promise that it will work in every case.
 
 ### 3. Your responsibilities
 
@@ -114,7 +118,7 @@ Effective December 10, 2026 (version 1)
 
 3.2 Making images visible to others by exporting, sending, posting to social media or any other means, saving them to Photos (including turning on automatic saving), and showing them in a Home Screen widget (together, "sharing") are always your own acts, carried out by your own decision and operation. Deciding whether to share, and checking what an image shows before you share it, is your responsibility.
 
-3.3 You are responsible for making sure that your use of the app and your sharing do not infringe anyone's portrait, privacy, copyright or other rights, do not disclose confidential or personal information of your employer or business partners, and comply with your employer's rules, any confidentiality obligations, the rules of places where photography is prohibited or restricted, and all other laws and agreements. Turn auto capture off in places where photography is prohibited or restricted, including your workplace.
+3.3 You are responsible for making sure that your use of the app and your sharing do not infringe anyone's portrait, privacy, copyright or other rights, do not disclose confidential or personal information of your employer or business partners, and comply with your employer's rules, any confidentiality obligations, the rules of places where photography is prohibited or restricted, and all other laws and agreements. In places where photography is prohibited or restricted, including your workplace, turn auto capture off or set up the feature described in 2.5.
 
 3.4 If a dispute arises between you and a third party (including your employer, business partners or people who appear in an image) because of your sharing or other actions, you will resolve it at your own responsibility and expense.
 

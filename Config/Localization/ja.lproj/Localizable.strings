@@ -5,3 +5,7 @@
 "Mirror Camera" = "鏡（カメラ）";
 "LifeSlice Mirror Camera" = "LifeSlice Mirror（カメラボタン用）";
 "For the Camera Control and the Action button." = "カメラコントロールとアクションボタン用です。";
+"Pause auto capture or force background blur while this Focus is on." = "この集中モードの間、自動撮影を止めるか、背景ぼかしを強制します。";
+"Pause auto capture" = "自動撮影を止める";
+"Force background blur" = "背景ぼかしを強制";
+"No change" = "何もしない";

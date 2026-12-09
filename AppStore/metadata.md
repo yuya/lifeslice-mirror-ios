@@ -166,6 +166,8 @@ LifeSlice Mirror（以下「本アプリ」）は、利用者の情報を収集�
 - 保存した画像と書き出したリールは、利用者の端末の中（本アプリの保存領域、および利用者が選んだ場合は写真アプリ）にだけ保存されます。
 - 映像・画像・利用状況を含め、いかなる情報も外部のサーバーへ送信しません。アカウント登録、広告、解析ツール、トラッキングはありません。
 - 端末の動き（モーションセンサー）は、手が止まったことを知るためだけに端末内で使い、記録しません。
+- 位置情報は、利用者が「撮らない場所」を登録したときだけ、その場所にいるかを確かめるために、鏡を開いている間だけ端末内で使います。記録も送信もしません。
+- 本アプリ内の画像は、iCloud バックアップおよびパソコンへのバックアップの対象外です。
 - 本アプリを削除すると、本アプリ内のデータはすべて消えます。写真アプリに保存したものは残ります。
 
 お問い合わせ: （メールアドレスまたはサポートページ）
@@ -178,6 +180,8 @@ LifeSlice Mirror ("the app") does not collect any information about you.
 - Saved images and exported reels stay on your device (in the app's storage, and in Photos if you choose).
 - No data of any kind, including video, images or usage, is sent to any server. There are no accounts, ads, analytics or tracking.
 - Motion sensor data is used on the device only to detect when you hold still, and is not recorded.
+- Location is used only if you register places where auto capture should pause, only to check whether you are at one of them, only on the device and only while the mirror is open. It is never recorded or sent.
+- Images inside the app are excluded from iCloud Backup and computer backups.
 - Deleting the app removes all of its data. Anything you saved to Photos stays there.
 
 Contact: (email address or support page)

@@ -62,6 +62,8 @@ final class LockedSlicer: ObservableObject {
             let context = try? await MirrorCaptureIntent.appContext
             let allowed = context?.autoCapture ?? false
             guard let self, self.generation == current, self.startedAt != nil else { return }
+            // 場所や集中モードで背景ぼかしを強制しているときは、ここでもぼかして残す
+            self.engine.forcedBlur = context?.forceBlur ?? false
             self.contextLoaded = true
             self.autoCapture = allowed
             self.engine.slicingEnabled = allowed

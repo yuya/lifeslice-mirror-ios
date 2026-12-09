@@ -16,7 +16,7 @@ struct MirrorView: View {
     @AppStorage(Prefs.Key.termsVersion) private var termsVersion = ""
     @AppStorage(Prefs.Key.backgroundBlur) private var backgroundBlur = false
     @AppStorage(Prefs.Key.wideView) private var wideView = false
-    @AppStorage(Prefs.Key.slicing) private var slicing = true
+    @AppStorage(Prefs.Key.slicing) private var slicing = false
     @Environment(\.scenePhase) private var scenePhase
 
     private enum Tool { case zoom, brightness }
@@ -33,7 +33,14 @@ struct MirrorView: View {
     @State private var showGallery = false
     @State private var showSettings = false
     @State private var plusOne = false
-    @State private var modeToast: String?
+    /// 上の帯のすぐ下に出すひとこと（左右の切り替え、場所や集中モードの説明）
+    private struct Toast: Equatable {
+        let text: String
+        let symbol: String
+    }
+    @State private var toast: Toast?
+    /// 同意していない人が「自動撮影オフ」をタップしたときに、しくみと同意の画面を出す
+    @State private var showConsentSheet = false
 
     var body: some View {
         ZStack {
@@ -67,19 +74,25 @@ struct MirrorView: View {
             // 撮影中の合図とお知らせ。上の帯を隠していても必ず出す。
             VStack(alignment: .leading, spacing: 10) {
                 HStack {
-                    if showsRecordingBadge || showsOffBadge {
+                    if showsRecordingBadge || showsOffBadge || showsGuardBadge {
                         // タップで自動撮影のオン／オフを切り替える
                         Button {
-                            director.setCollecting(!slicing)
-                            UISelectionFeedbackGenerator().selectionChanged()
+                            badgeTapped()
                         } label: {
-                            RecordingBadge(isOn: showsRecordingBadge)
-                                .frame(minHeight: 44)
-                                .contentShape(.rect)
+                            Group {
+                                if showsGuardBadge {
+                                    GuardBadge(reason: director.captureGuard.effect.reason)
+                                } else {
+                                    RecordingBadge(isOn: showsRecordingBadge)
+                                }
+                            }
+                            .frame(minHeight: 44)
+                            .contentShape(.rect)
                         }
                         .buttonStyle(.plain)
                         .accessibilityHint(showsRecordingBadge ? L("タップで自動撮影をオフにします")
-                                                               : L("タップで自動撮影をオンにします"))
+                                           : showsGuardBadge ? L("タップで理由を表示します")
+                                           : L("タップで自動撮影をオンにします"))
                         .transition(.opacity)
                     }
                     Spacer(minLength: 0)
@@ -96,6 +109,7 @@ struct MirrorView: View {
             .padding(.top, 6)
             .animation(.easeOut(duration: 0.25), value: showsRecordingBadge)
             .animation(.easeOut(duration: 0.25), value: showsOffBadge)
+            .animation(.easeOut(duration: 0.25), value: showsGuardBadge)
             .animation(.spring(duration: 0.35), value: director.notice)
 
             // 撮れた合図。Photo Booth のように一瞬だけ画面を白くする。
@@ -136,6 +150,15 @@ struct MirrorView: View {
             engine.wideView = wideView
         }
         .onChange(of: backgroundBlur) { _, on in engine.backgroundBlur = on }
+        .sheet(isPresented: $showConsentSheet) {
+            ConsentView { agreed, turnOn in
+                if agreed { CaptureConsent.grant(turnOn: turnOn) } else { CaptureConsent.withdraw() }
+                director.consentChanged()
+                director.setCollecting(agreed && turnOn)
+                showConsentSheet = false
+            }
+            .fontDesign(.rounded)
+        }
         .onChange(of: wideView) { _, on in engine.wideView = on }
         // 鏡から始める合図：開いている一覧・リール・設定を閉じ、ツールのパネルも畳む
         .onChange(of: director.returnToMirrorTick) { _, _ in
@@ -148,8 +171,8 @@ struct MirrorView: View {
         .onDisappear { ScreenLight.set(on: false) }
         // 初回：自動撮影のしくみを説明して同意をもらう。答えるまでカメラは動かさない（SliceDirector.reconcile）。
         .fullScreenCover(isPresented: Binding(get: { !consentAnswered || (CaptureConsent.grantedAt != nil && termsVersion != Terms.version) }, set: { _ in })) {
-            ConsentView { agreed in
-                if agreed { CaptureConsent.grant() } else { CaptureConsent.withdraw() }
+            ConsentView { agreed, turnOn in
+                if agreed { CaptureConsent.grant(turnOn: turnOn) } else { CaptureConsent.withdraw() }
                 consentAnswered = true
                 director.consentChanged()
             }
@@ -197,7 +220,7 @@ struct MirrorView: View {
                         .scaleEffect(x: engine.mode == .trueView ? -1 : 1, y: 1)
 
                     // 背景ぼかし中は、加工した映像を上に重ねる（左右はもう合わせてある）
-                    if backgroundBlur {
+                    if backgroundBlur || engine.forcedBlur {
                         BlurredPreview(engine: engine, wide: wideView)
                             .scaleEffect(x: engine.isFrozen && stillFlipped ? -1 : 1, y: 1)
                     }
@@ -299,10 +322,45 @@ struct MirrorView: View {
         director.isCollecting && !engine.isFrozen && engine.authorization == .authorized && engine.hasCamera
     }
 
-    /// 「自動撮影オフ」を出すか。同意済みで、オフにしているとき（タップでオンに戻せるように）。
+    /// 「自動撮影オフ」を出すか。オフにしているとき、または同意していないとき（タップでオンにできるように）。
     private var showsOffBadge: Bool {
-        CaptureConsent.isGranted && !slicing && !engine.isFrozen
+        (!CaptureConsent.isGranted || !slicing) && !engine.isFrozen
             && engine.authorization == .authorized && engine.hasCamera
+    }
+
+    /// 「自動撮影お休み中」を出すか。オンにしているが、場所や集中モードで止めているとき。
+    private var showsGuardBadge: Bool {
+        CaptureConsent.isGranted && slicing && director.captureGuard.pausesCapture && !engine.isFrozen
+            && engine.authorization == .authorized && engine.hasCamera
+    }
+
+    private func badgeTapped() {
+        if showsRecordingBadge {
+            director.setCollecting(false)
+            UISelectionFeedbackGenerator().selectionChanged()
+        } else if showsGuardBadge {
+            let reason = director.captureGuard.effect.reason
+            showToast(L("%@のため、自動撮影を止めています。設定の「撮らない場所と集中モード」で変えられます。", reason),
+                      symbol: "location.slash.fill", seconds: 3.5)
+        } else if CaptureConsent.isGranted {
+            director.setCollecting(true)
+            UISelectionFeedbackGenerator().selectionChanged()
+        } else {
+            // 自動撮影は、しくみを読んで同意し、自分でオンにしたときだけ動く
+            showConsentSheet = true
+        }
+    }
+
+    private func showToast(_ text: String, symbol: String, seconds: Double = 1.3) {
+        let next = Toast(text: text, symbol: symbol)
+        withAnimation(.easeOut(duration: 0.15)) { toast = next }
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            // その間に別のひとことを出していたら、新しいほうを消さない
+            if toast == next {
+                withAnimation(.easeOut(duration: 0.3)) { toast = nil }
+            }
+        }
     }
 
     private var topBar: some View {
@@ -313,18 +371,25 @@ struct MirrorView: View {
                 .font(.custom("Jost-ExtraBold", size: 17, relativeTo: .subheadline))
                 .foregroundStyle(.white.opacity(0.9))
                 .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
-                .opacity(showsRecordingBadge || showsOffBadge ? 0 : 1)
-                .accessibilityHidden(showsRecordingBadge || showsOffBadge)
+                .opacity(showsRecordingBadge || showsOffBadge || showsGuardBadge ? 0 : 1)
+                .accessibilityHidden(showsRecordingBadge || showsOffBadge || showsGuardBadge)
             Spacer()
             ToolButton(symbol: "aspectratio", text: "4:3", isOn: wideView) {
                 wideView.toggle()
             }
             .accessibilityLabel(wideView ? L("4:3（引き）：オン") : L("4:3（引き）：オフ"))
-            ToolButton(symbol: backgroundBlur ? "person.and.background.dotted" : "person.and.background.striped.horizontal",
-                       isOn: backgroundBlur) {
-                backgroundBlur.toggle()
+            ToolButton(symbol: backgroundBlur || engine.forcedBlur ? "person.and.background.dotted" : "person.and.background.striped.horizontal",
+                       isOn: backgroundBlur || engine.forcedBlur) {
+                if engine.forcedBlur {
+                    // 場所や集中モードで強制している間は、オフにできない
+                    showToast(L("%@のため、背景ぼかしを強制しています", director.captureGuard.effect.reason),
+                              symbol: "lock.fill", seconds: 2.5)
+                } else {
+                    backgroundBlur.toggle()
+                }
             }
-            .accessibilityLabel(backgroundBlur ? L("背景ぼかし：オン") : L("背景ぼかし：オフ"))
+            .accessibilityLabel(engine.forcedBlur ? L("背景ぼかし：強制中")
+                                : backgroundBlur ? L("背景ぼかし：オン") : L("背景ぼかし：オフ"))
             ToolButton(symbol: "gearshape.fill") {
                 director.setMirrorVisible(false)
                 showSettings = true
@@ -334,8 +399,8 @@ struct MirrorView: View {
             // 状態のひとこと（一時停止中／左右を切り替えた直後）。ボタンと重ならないよう、上の帯のすぐ下に出す
             if engine.isFrozen {
                 statusCapsule(L("とめています"), symbol: "pause.fill")
-            } else if let modeToast {
-                statusCapsule(modeToast, symbol: "arrow.left.and.right")
+            } else if let toast {
+                statusCapsule(toast.text, symbol: toast.symbol)
                     .transition(.opacity)
             }
         }
@@ -365,6 +430,9 @@ struct MirrorView: View {
     private func statusCapsule(_ text: String, symbol: String) -> some View {
         Label(text, systemImage: symbol)
             .font(.caption.weight(.bold))
+            .multilineTextAlignment(.leading)
+            .frame(maxWidth: 320)
+            .fixedSize(horizontal: false, vertical: true)
             .padding(.horizontal, 12)
             .padding(.vertical, 7)
             .foregroundStyle(.white)
@@ -417,15 +485,7 @@ struct MirrorView: View {
 
     private func flipMode() {
         engine.mode = engine.mode == .mirror ? .trueView : .mirror
-        let label = engine.mode.label
-        withAnimation(.easeOut(duration: 0.15)) { modeToast = label }
-        Task {
-            try? await Task.sleep(nanoseconds: 1_300_000_000)
-            // その間にもう一度切り替えていたら、新しいほうの表示を消さない
-            if modeToast == label {
-                withAnimation(.easeOut(duration: 0.3)) { modeToast = nil }
-            }
-        }
+        showToast(engine.mode.label, symbol: "arrow.left.and.right")
     }
 
     @ViewBuilder

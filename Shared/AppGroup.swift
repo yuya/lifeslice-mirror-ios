@@ -27,6 +27,7 @@ enum AppGroup {
         guard let base = sharedContainer else { return nil }
         let dir = base.appendingPathComponent("widget", isDirectory: true)
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        BackupExclusion.apply(to: dir)
         return dir
     }
 
@@ -57,4 +58,15 @@ struct WidgetState: Codable, Equatable {
 
     /// リール化まであと何枚か（0 ならもう作れる）。
     var remainingToReel: Int { max(0, reelThreshold - count) }
+}
+
+/// iCloud バックアップ（と、パソコンへのバックアップ）の対象から外す。
+/// 写真・リール・ウィジェット用の縮小画像は、端末の外に出さない。
+enum BackupExclusion {
+    static func apply(to url: URL) {
+        var url = url
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        try? url.setResourceValues(values)
+    }
 }

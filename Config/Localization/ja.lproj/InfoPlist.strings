@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "鏡として映すためにカメラを使います。自動撮影に同意したときは、鏡を見ている間に自動で写真を撮って残します。";
 "NSPhotoLibraryUsageDescription" = "スライスや書き出したリールを「LifeSlice Mirror」アルバムに保存するために使います。";
 "NSPhotoLibraryAddUsageDescription" = "スライスや書き出したリールを「LifeSlice Mirror」アルバムに保存するために使います。";
+"NSLocationWhenInUseUsageDescription" = "「撮らない場所」に登録した場所にいるかを確かめるために使います。鏡を開いている間だけ iPhone の中で使い、記録も送信もしません。";

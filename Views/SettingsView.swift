@@ -19,10 +19,11 @@ struct SettingsView: View {
     @AppStorage(Prefs.Key.reelHistory) private var reelHistory = 8
     @AppStorage(Prefs.Key.language) private var language = "system"
 
-    @AppStorage(Prefs.Key.slicing) private var slicing = true
+    @AppStorage(Prefs.Key.slicing) private var slicing = false
     /// 自動撮影に同意した時刻（0 なら未同意）
     @AppStorage(Prefs.Key.consentGrantedAt) private var consentGrantedAt = 0.0
     @State private var showConsent = false
+    @ObservedObject private var captureGuard = CaptureGuard.shared
     @State private var showTerms = false
     @State private var confirmWithdraw = false
 
@@ -56,6 +57,18 @@ struct SettingsView: View {
                 Section {
                     Toggle(L("スライスを集める"), isOn: $slicing)
                         .onChange(of: slicing) { _, _ in CaptureConsent.syncLockedCapture() }
+                    NavigationLink {
+                        GuardSettingsView()
+                    } label: {
+                        HStack {
+                            Text(L("撮らない場所と集中モード"))
+                            Spacer()
+                            if captureGuard.effect.action != nil {
+                                Text(captureGuard.effect.action == .pause ? L("お休み中") : L("ぼかし強制"))
+                                    .foregroundStyle(.orange)
+                            }
+                        }
+                    }
                 } footer: {
                     Text(slicing
                          ? L("鏡を見ている間の不意打ちの 1 コマを、自動で撮って集めます。撮っている間は画面の左上に「自動撮影オン」が出ます。")
@@ -279,10 +292,10 @@ struct SettingsView: View {
             }
             .sheet(isPresented: $showTerms) { TermsView() }
             .sheet(isPresented: $showConsent) {
-                ConsentView { agreed in
+                ConsentView(startChecked: consented, startOn: slicing) { agreed, turnOn in
                     if agreed {
                         // 同意の時刻と「スライスを集める」は grant() が書く（@AppStorage にもそのまま反映される）
-                        CaptureConsent.grant()
+                        CaptureConsent.grant(turnOn: turnOn)
                     } else if consented {
                         // 説明を見直して「使わない」を選んだら、同意を取り消す
                         CaptureConsent.withdraw()

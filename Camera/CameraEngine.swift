@@ -37,10 +37,22 @@ final class CameraEngine: NSObject, ObservableObject {
 
     /// 被写体（人）以外をぼかす。オンの間は加工した映像を blurLayer に流し、スライスもぼかした絵で残す。
     @Published var backgroundBlur = false {
+        didSet { updateBlur() }
+    }
+
+    /// 場所や集中モードで背景ぼかしを強制する。この間は、ぼかせなかったコマをバッファに入れない。
+    /// 切り替えた瞬間に、それまでのぼかしていないコマは捨てる。
+    @Published var forcedBlur = false {
         didSet {
-            blurFlag = backgroundBlur
-            if !backgroundBlur { blurLayer?.contents = nil }
+            forcedBlurFlag = forcedBlur
+            if forcedBlur && !oldValue { buffer.clear() }
+            updateBlur()
         }
+    }
+
+    private func updateBlur() {
+        blurFlag = backgroundBlur || forcedBlur
+        if !blurFlag { blurLayer?.contents = nil }
     }
 
     /// 4:3（引きの絵）。センサーの全体を受け取り、画面には全体を収めて見せる。
@@ -91,6 +103,7 @@ final class CameraEngine: NSObject, ObservableObject {
     private var modeFlag = false
     private var frozenFlag = false
     private var blurFlag = false
+    private var forcedBlurFlag = false
     private var slicingFlag = true
     private var wideFlag = false
     private var lastBackdropTime: TimeInterval = 0
@@ -303,8 +316,10 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
 
         // 見えている絵（ぼかし・向き・左右）を作る
         var image = CIImage(cvPixelBuffer: pixelBuffer)
+        var didBlur = false
         if blur, let blurred = blurredBackground(image, pixelBuffer: pixelBuffer) {
             image = blurred
+            didBlur = true
         }
         if image.extent.width > image.extent.height {
             // 接続側の回転指定が効かず横倒しで届いた場合の保険。時計回りに 90° 起こして縦にする。
@@ -324,6 +339,8 @@ extension CameraEngine: AVCaptureVideoDataOutputSampleBufferDelegate {
             showBackdrop(image)
         }
         guard wantsBuffer else { return }
+        // ぼかしを強制している間は、ぼかせなかったコマを残さない
+        if forcedBlurFlag && !didBlur { return }
         lastBufferedTime = now
         if restartPending {
             restartPending = false

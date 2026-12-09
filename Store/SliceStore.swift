@@ -47,6 +47,8 @@ final class SliceStore: ObservableObject {
         directory = base.appendingPathComponent("Slices", isDirectory: true)
         indexURL = base.appendingPathComponent("slices.json")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        // 写真は iCloud バックアップに入れない（端末の外に出さない）。フォルダごと外すと中身も外れる
+        BackupExclusion.apply(to: directory)
         load()
         // 起動のたびにウィジェットへ今の状態を渡し直す（App Group の設定を直したあとも、すぐ反映されるように）
         publishToWidget()
@@ -114,6 +116,7 @@ final class SliceStore: ObservableObject {
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(slices) else { return }
         try? data.write(to: indexURL, options: .atomic)
+        BackupExclusion.apply(to: indexURL)
     }
 
     // MARK: ウィジェット連携

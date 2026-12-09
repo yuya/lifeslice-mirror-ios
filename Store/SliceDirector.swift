@@ -22,6 +22,8 @@ final class SliceDirector: ObservableObject {
     @Published private(set) var savedTick = 0
     /// いま映像をバッファに入れていて、自動で撮る状態か（「自動撮影オン」の合図用）。
     @Published private(set) var isCollecting = false
+    /// 場所や集中モードで、自動撮影を止めている／ぼかしを強制している理由（合図用）。
+    let captureGuard = CaptureGuard.shared
     /// 鏡に戻ったときに出すお知らせ（立ち去りスライスや、ロック中の鏡で撮ったぶんの取り込み）。
     @Published private(set) var notice: Notice?
 
@@ -69,6 +71,13 @@ final class SliceDirector: ObservableObject {
         store.objectWillChange
             .sink { [weak self] _ in self?.objectWillChange.send() }
             .store(in: &cancellables)
+        // 場所や集中モードの判定が変わったら、その場で撮る／撮らないを切り替える
+        captureGuard.$effect
+            .removeDuplicates()
+            .receive(on: RunLoop.main)
+            .sink { [weak self] _ in self?.applyGuard() }
+            .store(in: &cancellables)
+        engine.forcedBlur = captureGuard.forcesBlur
         Task { await self.watchLockedCaptures() }
     }
 
@@ -104,6 +113,19 @@ final class SliceDirector: ObservableObject {
     /// カメラは止めずに、集めるかどうかだけを変える。
     func setCollecting(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: Prefs.Key.slicing)
+        CaptureConsent.syncLockedCapture()
+        applyCollecting()
+    }
+
+    /// 場所や集中モードの判定が変わったとき。
+    private func applyGuard() {
+        objectWillChange.send()
+        engine.forcedBlur = captureGuard.forcesBlur
+        applyCollecting()
+    }
+
+    /// いまの設定・同意・場所の判定から、集めるかどうかを決め直す。カメラは止めない。
+    private func applyCollecting() {
         guard sessionStartedAt != nil else { reconcile(); return }
         let collecting = Prefs.collecting
         engine.slicingEnabled = collecting
@@ -113,7 +135,7 @@ final class SliceDirector: ObservableObject {
             detector.sensitivity = StillnessDetector.Sensitivity(rawValue: Prefs.sensitivity) ?? .normal
             detector.start()
         } else {
-            // オフにしたら、抽選待ちのものも撮らない
+            // オフにしたら、抽選待ちのものも撮らない（バッファは slicingEnabled = false で捨てられる）
             detector.stop()
             pending.removeAll()
         }
@@ -137,6 +159,9 @@ final class SliceDirector: ObservableObject {
 
     private func becomeActive() {
         guard sessionStartedAt == nil else { return }
+        // 鏡を開いている間だけ、場所と集中モードを確かめる
+        captureGuard.setWatching(true)
+        engine.forcedBlur = captureGuard.forcesBlur
         sessionStartedAt = CACurrentMediaTime()
         slicesThisSession = 0
         // 抽選は「後」の秒数が過ぎてから行うので、前後ぶん＋余裕を持っておく。
@@ -186,6 +211,8 @@ final class SliceDirector: ObservableObject {
         if engine.isFrozen { engine.setFrozen(false) }
         engine.buffer.clear()
         engine.stop()
+        // 場所の見張りは、立ち去りスライスを決めたあとで止める（止めた瞬間に「位置不明」が解けて撮れてしまわないように）
+        captureGuard.setWatching(false)
     }
 
     // MARK: 撮る

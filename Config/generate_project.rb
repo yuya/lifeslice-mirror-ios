@@ -81,6 +81,7 @@ common = {
 # 既定（英語）。日本語は Config/Localization/ja.lproj/InfoPlist.strings
 camera_reason = 'The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.'
 photos_reason = 'Used to save slices and exported reels to the LifeSlice Mirror album.'
+location_reason = 'Used only to check whether you are at a place where you chose to pause auto capture. Location is used on this iPhone only while the mirror is open, and is never recorded or sent.'
 
 per_target = {
   app => {
@@ -97,6 +98,7 @@ per_target = {
     'INFOPLIST_KEY_NSCameraUsageDescription' => camera_reason,
     'INFOPLIST_KEY_NSPhotoLibraryUsageDescription' => photos_reason,
     'INFOPLIST_KEY_NSPhotoLibraryAddUsageDescription' => photos_reason,
+    'INFOPLIST_KEY_NSLocationWhenInUseUsageDescription' => location_reason,
     'INFOPLIST_KEY_UIApplicationSceneManifest_Generation' => 'YES',
     'INFOPLIST_KEY_UILaunchScreen_Generation' => 'YES',
     'INFOPLIST_KEY_UISupportedInterfaceOrientations' => 'UIInterfaceOrientationPortrait',

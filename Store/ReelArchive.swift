@@ -30,6 +30,7 @@ final class ReelArchive: ObservableObject {
         directory = base.appendingPathComponent("Reels", isDirectory: true)
         indexURL = base.appendingPathComponent("reels.json")
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        BackupExclusion.apply(to: directory)
         load()
     }
 
@@ -111,5 +112,6 @@ final class ReelArchive: ObservableObject {
         encoder.dateEncodingStrategy = .iso8601
         guard let data = try? encoder.encode(records) else { return }
         try? data.write(to: indexURL, options: .atomic)
+        BackupExclusion.apply(to: indexURL)
     }
 }

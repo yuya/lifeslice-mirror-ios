@@ -2,3 +2,4 @@
 "NSCameraUsageDescription" = "The camera shows you like a mirror. If you agree to auto capture, it also takes photos automatically while you use the mirror.";
 "NSPhotoLibraryUsageDescription" = "Used to save slices and exported reels to the “LifeSlice Mirror” album.";
 "NSPhotoLibraryAddUsageDescription" = "Used to save slices and exported reels to the “LifeSlice Mirror” album.";
+"NSLocationWhenInUseUsageDescription" = "Used only to check whether you are at a place where you chose to pause auto capture. Location is used on this iPhone only while the mirror is open, and is never recorded or sent.";

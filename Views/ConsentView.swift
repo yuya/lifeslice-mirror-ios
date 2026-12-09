@@ -2,11 +2,16 @@ import SwiftUI
 
 /// 自動撮影のしくみを説明して、同意をもらう画面（App Store Review Guideline 2.5.14）。
 /// 初回起動時は鏡より先に出す（答えるまでカメラは動かさない）。設定からもう一度開くこともできる。
-/// 同意しなければ自動撮影はせず、ただの鏡として使える。
+/// 同意しなければ自動撮影はせず、ただの鏡として使える。同意しても、自分でオンにするまでは撮らない。
 struct ConsentView: View {
-    /// 同意したら true、使わないなら false で呼ぶ。
-    let onAnswer: (Bool) -> Void
+    /// 設定から見直すときは、いまの状態（同意済みか・オンか）から始める。
+    var startChecked = false
+    var startOn = false
+    /// 利用規約に同意したか、自動撮影を自分でオンにしたか、の 2 つで呼ぶ。
+    /// 同意しても、オンにしなければ自動撮影は動かない。
+    let onAnswer: (_ agreed: Bool, _ turnOn: Bool) -> Void
     @State private var termsChecked = false
+    @State private var turnOn = false
     @State private var showTerms = false
 
     var body: some View {
@@ -14,10 +19,10 @@ struct ConsentView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 8) {
-                        Text(L("LifeSlice Mirror は自動で写真を撮ります"))
+                        Text(L("LifeSlice Mirror の自動撮影について"))
                             .font(.title2.bold())
                             .fixedSize(horizontal: false, vertical: true)
-                        Text(L("使いはじめる前に、しくみを確認してください。"))
+                        Text(L("自動撮影は、あなたが自分でオンにしたときだけ動きます。オンにする前に、しくみを確認してください。"))
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     }
@@ -41,17 +46,18 @@ struct ConsentView: View {
                           detail: L("このアプリが写真をどこかへ送ることはありません。写真アプリにも保存するのは、設定でオンにしたときだけです。自動撮影はいつでも設定でやめられ、撮った写真は 1 枚ずつでもまとめてでも消せます。"))
                     point(symbol: "exclamationmark.triangle.fill",
                           title: L("写ったもの・共有したものの責任は、使う人にあります"),
-                          detail: L("自動撮影は、あなたが意図しない瞬間を撮ります。職場の画面や書類、他の人など、人に見せてはいけないものが写ることがあります。写真を保存・共有するかはあなたが決めることで、開発者は関与しません。その結果（勤務先や第三者とのトラブルを含む）はあなたの責任になります。撮影が禁止されている場所や職場では、自動撮影をオフにしてください。"),
+                          detail: L("自動撮影は、あなたが意図しない瞬間を撮ります。職場の画面や書類、他の人など、人に見せてはいけないものが写ることがあります。写真を保存・共有するかはあなたが決めることで、開発者は関与しません。その結果（勤務先や第三者とのトラブルを含む）はあなたの責任になります。撮影が禁止されている場所や職場では、自動撮影をオフにしてください。設定の「撮らない場所と集中モード」で、職場にいる間や仕事の集中モードの間は自動で止められます。"),
                           tint: .yellow)
                 }
                 .padding(.horizontal, 26)
                 .padding(.bottom, 24)
             }
 
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Button {
                         termsChecked.toggle()
+                        if !termsChecked { turnOn = false }
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: termsChecked ? "checkmark.square.fill" : "square")
@@ -71,33 +77,33 @@ struct ConsentView: View {
                         .font(.subheadline)
                         .foregroundStyle(Theme.accent)
                 }
-                .padding(.bottom, 4)
+
+                // 自動撮影は、同意したうえで自分でオンにしたときだけ動く（最初はオフ）
+                Toggle(isOn: $turnOn) {
+                    Text(L("自動撮影をオンにする"))
+                        .font(.subheadline.weight(.semibold))
+                }
+                .tint(.red)
+                .disabled(!termsChecked)
+
+                Text(termsChecked
+                     ? L("オフのままでも、鏡アプリとして使えます。あとから左上の「自動撮影オフ」をタップするか、設定でオンにできます。")
+                     : L("自動撮影を使うには、利用規約への同意が必要です。同意しなくても、鏡アプリとして使えます。"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
 
                 Button {
-                    onAnswer(true)
+                    onAnswer(termsChecked, termsChecked && turnOn)
                 } label: {
-                    Text(L("同意して自動撮影を使う"))
+                    Text(termsChecked && turnOn ? L("自動撮影をオンにしてはじめる") : L("鏡としてはじめる"))
                         .font(.headline)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
-                .disabled(!termsChecked)
-
-                Button {
-                    onAnswer(false)
-                } label: {
-                    Text(L("自動撮影は使わない（鏡としてだけ使う）"))
-                        .font(.subheadline.weight(.semibold))
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 4)
-                }
-                .buttonStyle(.bordered)
-
-                Text(L("あとから設定でいつでも変えられます。"))
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .padding(.top, 2)
+                .tint(termsChecked && turnOn ? Color.red : Theme.accent)
+                .padding(.top, 2)
             }
             .padding(.horizontal, 26)
             .padding(.top, 12)
@@ -106,6 +112,10 @@ struct ConsentView: View {
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
         .sheet(isPresented: $showTerms) { TermsView() }
+        .onAppear {
+            termsChecked = startChecked
+            turnOn = startChecked && startOn
+        }
     }
 
     private func point(symbol: String, title: String, detail: String, tint: Color = Theme.accent) -> some View {
@@ -126,6 +136,29 @@ struct ConsentView: View {
             }
         }
         .accessibilityElement(children: .combine)
+    }
+}
+
+/// 「自動撮影お休み中」の合図。オンにしているが、場所や集中モードで止めている間に出す。
+struct GuardBadge: View {
+    let reason: String
+
+    var body: some View {
+        HStack(spacing: 7) {
+            Image(systemName: "pause.circle.fill")
+                .font(.system(size: 11, weight: .bold))
+                .foregroundStyle(.orange)
+            Text(L("自動撮影お休み中・%@", reason))
+                .font(.caption.weight(.bold))
+                .foregroundStyle(.white.opacity(0.9))
+                .lineLimit(1)
+        }
+        .padding(.horizontal, 11)
+        .padding(.vertical, 7)
+        .background(Color.black.opacity(0.45), in: .capsule)
+        .overlay(Capsule().strokeBorder(Color.orange.opacity(0.7), lineWidth: 1))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(L("自動撮影お休み中。%@のため、自動では撮りません", reason))
     }
 }
 
@@ -184,15 +217,16 @@ enum Terms {
             "4. 利用者が未成年の場合は、親権者などの法定代理人の同意を得たうえで同意してください。",
         ]),
         Article(title: "第2条（自動撮影のしくみ）", items: [
-            "1. 自動撮影機能は、利用者が撮影の操作をしなくても、自動で画像を保存する機能です。たとえば、インカメラに顔が映って端末の動きが止まったとき、および1枚も撮れないまま本アプリを離れるときに撮影します。ロック画面やカメラコントロールから本アプリを開いたときも同様です。どの瞬間が撮られるかを利用者があらかじめ選ぶことはできず、利用者の意図しない瞬間が撮られることが、この機能の本来の性質です。",
+            "1. 自動撮影機能は、利用者がこの規約に同意したうえで、自らオンにした場合に限り動作します。オンにしている間は、利用者が撮影の操作をしなくても、自動で画像を保存します。たとえば、インカメラに顔が映って端末の動きが止まったとき、および1枚も撮れないまま本アプリを離れるときに撮影します。ロック画面やカメラコントロールから本アプリを開いたときも同様です。どの瞬間が撮られるかを利用者があらかじめ選ぶことはできず、利用者の意図しない瞬間が撮られることが、この機能の本来の性質です。",
             "2. 画像には、利用者の顔だけでなく、背景や周りにあるもの（他の人、住まいの中、パソコンやスマートフォンの画面、書類、その他、人に見せるべきでない情報を含みます）が写ることがあります。",
-            "3. 撮影された画像は利用者の端末に保存されます。本アプリが画像を開発者その他の第三者に送信することはなく、開発者は、利用者が撮影した画像を見ること、取得すること、管理することができません。ただし、利用者が iPhone の設定で iCloud バックアップや iCloud 写真などの機能を使っている場合、画像はその機能によって利用者のアカウントに保存されることがあります。",
+            "3. 撮影された画像は利用者の端末に保存されます。本アプリが画像を開発者その他の第三者に送信することはなく、開発者は、利用者が撮影した画像を見ること、取得すること、管理することができません。本アプリ内の画像は、iCloud バックアップおよびパソコンへのバックアップの対象外としています。ただし、利用者が写真アプリに保存した画像は、利用者の設定により iCloud 写真などの機能で利用者のアカウントに保存されることがあります。",
             "4. 自動撮影をしている間は、画面に「自動撮影オン」の表示が出ます。利用者は、自動撮影をいつでも画面上の表示または設定で止めることができ、撮った画像をいつでも削除できます。",
+            "5. 本アプリには、利用者が登録した場所にいる間や、利用者が選んだ集中モードの間に、自動撮影を止め、または背景ぼかしを強制する機能があります。この機能のために、位置情報を鏡を開いている間だけ端末の中で使い、記録も送信もしません。この機能は利用者の設定と、端末が得る位置情報の精度に依存するため、開発者はあらゆる場合に確実に作動することを約束するものではありません。",
         ]),
         Article(title: "第3条（利用者の責任）", items: [
             "1. 自動撮影を使うかどうか、いつ・どこで使うか、撮影の範囲に何が映るかは、利用者が自ら判断し、管理するものとします。",
             "2. 撮影された画像を、書き出し、送信、SNS などへの投稿その他の方法で他人が見られる状態にすること、写真アプリに保存すること（自動で保存する設定をオンにすることを含みます）、ホーム画面のウィジェットに表示させること（以下あわせて「共有等」）は、すべて利用者自身の判断と操作によって行われる、利用者の行為です。共有等をするかどうかを決めること、共有等の前に画像に何が写っているかを確かめることは、利用者の責任とします。",
-            "3. 利用者は、本アプリの利用と共有等にあたり、他人の肖像権・プライバシー・著作権その他の権利を侵害しないこと、勤務先や取引先の秘密情報や個人情報を漏らさないこと、勤務先の就業規則や秘密保持の約束、撮影を禁止・制限している場所の決まりその他の法令や約束を守ることについて、自ら責任を負います。撮影が禁止または制限されている場所（職場を含みます）では、自動撮影をオフにしてください。",
+            "3. 利用者は、本アプリの利用と共有等にあたり、他人の肖像権・プライバシー・著作権その他の権利を侵害しないこと、勤務先や取引先の秘密情報や個人情報を漏らさないこと、勤務先の就業規則や秘密保持の約束、撮影を禁止・制限している場所の決まりその他の法令や約束を守ることについて、自ら責任を負います。撮影が禁止または制限されている場所（職場を含みます）では、自動撮影をオフにするか、第2条5項の機能を設定してください。",
             "4. 共有等その他の利用者の行為によって、利用者と第三者（勤務先、取引先、写り込んだ人などを含みます）との間に紛争が生じたときは、利用者が自らの責任と費用で解決するものとします。",
         ]),
         Article(title: "第4条（禁止事項）", items: [
@@ -237,15 +271,16 @@ enum Terms {
             "1.4 If you are a minor, get the consent of a parent or legal guardian before you agree.",
         ]),
         Article(title: "2. How auto capture works", items: [
-            "2.1 Auto capture saves images automatically, without you pressing any button. For example, it captures when your face is in view of the front camera and the device stops moving, and when you leave the app without any image having been captured. The same applies when you open the app from the Lock Screen or with Camera Control. You cannot choose in advance which moment is captured. Capturing moments you did not intend is the nature of this feature.",
+            "2.1 Auto capture runs only if you agree to these terms and turn it on yourself. While it is on, it saves images automatically, without you pressing any button. For example, it captures when your face is in view of the front camera and the device stops moving, and when you leave the app without any image having been captured. The same applies when you open the app from the Lock Screen or with Camera Control. You cannot choose in advance which moment is captured. Capturing moments you did not intend is the nature of this feature.",
             "2.2 Images may show not only your face but also your surroundings, including other people, the inside of your home, computer or phone screens, documents, and any other information that should not be shown to others.",
-            "2.3 Images are stored on your device. The app never sends them to the developer or anyone else, and the developer cannot see, obtain or manage any image you capture. However, if you use features such as iCloud Backup or iCloud Photos in your iPhone settings, those features may store images in your account.",
+            "2.3 Images are stored on your device. The app never sends them to the developer or anyone else, and the developer cannot see, obtain or manage any image you capture. Images inside the app are excluded from iCloud Backup and computer backups. However, images you save to Photos may be stored in your account by features such as iCloud Photos, depending on your settings.",
             "2.4 While auto capture is running, the screen shows an \"Auto capture on\" badge. You can stop auto capture at any time from the screen or in Settings, and you can delete captured images at any time.",
+            "2.5 The app can pause auto capture or force background blur while you are at places you register or while a Focus you choose is on. For this, the app uses location only on the device and only while the mirror is open, and never records or sends it. Because this feature depends on your settings and on the accuracy of the location the device obtains, the developer does not promise that it will work in every case.",
         ]),
         Article(title: "3. Your responsibilities", items: [
             "3.1 You decide and control whether to use auto capture, when and where you use it, and what is within the camera's view.",
             "3.2 Making images visible to others by exporting, sending, posting to social media or any other means, saving them to Photos (including turning on automatic saving), and showing them in a Home Screen widget (together, \"sharing\") are always your own acts, carried out by your own decision and operation. Deciding whether to share, and checking what an image shows before you share it, is your responsibility.",
-            "3.3 You are responsible for making sure that your use of the app and your sharing do not infringe anyone's portrait, privacy, copyright or other rights, do not disclose confidential or personal information of your employer or business partners, and comply with your employer's rules, any confidentiality obligations, the rules of places where photography is prohibited or restricted, and all other laws and agreements. Turn auto capture off in places where photography is prohibited or restricted, including your workplace.",
+            "3.3 You are responsible for making sure that your use of the app and your sharing do not infringe anyone's portrait, privacy, copyright or other rights, do not disclose confidential or personal information of your employer or business partners, and comply with your employer's rules, any confidentiality obligations, the rules of places where photography is prohibited or restricted, and all other laws and agreements. In places where photography is prohibited or restricted, including your workplace, turn auto capture off or set up the feature described in 2.5.",
             "3.4 If a dispute arises between you and a third party (including your employer, business partners or people who appear in an image) because of your sharing or other actions, you will resolve it at your own responsibility and expense.",
         ]),
         Article(title: "4. Prohibited use", items: [
