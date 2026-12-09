@@ -16,5 +16,10 @@
 	<!-- App Group の名前。entitlements と同じ式から作るので、Bundle ID を手で変えてもずれない -->
 	<key>LSAppGroupIdentifier</key>
 	<string>$(LS_APP_GROUP)</string>
+	<!-- 鏡の画面の名前に使う書体（Jost ExtraBold, SIL OFL。ライセンスは App/Jost-OFL.txt） -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Jost-ExtraBold.ttf</string>
+	</array>
 </dict>
 </plist>

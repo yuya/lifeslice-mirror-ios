@@ -307,7 +307,8 @@ struct MirrorView: View {
         HStack {
             // 撮影中は同じ場所に「自動撮影オン」が出るので、名前は隠す
             Text("LifeSlice Mirror")
-                .font(.system(size: 15, weight: .heavy, design: .rounded))
+                // 鏡文字アイコンと同じ書体（Jost ExtraBold）
+                .font(.custom("Jost-ExtraBold", size: 17, relativeTo: .subheadline))
                 .foregroundStyle(.white.opacity(0.9))
                 .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
                 .opacity(showsRecordingBadge || showsOffBadge ? 0 : 1)

@@ -177,6 +177,14 @@ struct SettingsView: View {
                            ByteCountFormatter.string(fromByteCount: Int64(reels.totalBytes), countStyle: .file)))
                 }
 
+                if UIApplication.shared.supportsAlternateIcons {
+                Section {
+                    AppIconPicker()
+                } header: {
+                    Text(L("ホーム画面のアイコン"))
+                }
+                }
+
                 Section {
                     Button(role: .destructive) {
                         confirmDeleteAll = true
@@ -280,5 +288,53 @@ struct SettingsView: View {
             }
         }
         .preferredColorScheme(.dark)
+    }
+}
+
+/// ホーム画面のアイコンを選ぶ。切り替えると iOS が確認のお知らせを出す（消せない）。
+private struct AppIconPicker: View {
+    private struct Option: Identifiable {
+        let id: String?          // nil = 標準のアイコン
+        let preview: String
+        let label: String
+    }
+    private let options = [
+        Option(id: nil, preview: "IconPreviewDefault", label: L("手鏡")),
+        Option(id: "AppIconMirrorType", preview: "IconPreviewMirrorType", label: L("鏡文字")),
+    ]
+    @State private var current = UIApplication.shared.alternateIconName
+
+    var body: some View {
+        HStack(spacing: 20) {
+            ForEach(options) { option in
+                Button {
+                    guard option.id != current else { return }
+                    Task {
+                        try? await UIApplication.shared.setAlternateIconName(option.id)
+                        current = UIApplication.shared.alternateIconName
+                    }
+                } label: {
+                    VStack(spacing: 8) {
+                        Image(option.preview)
+                            .resizable()
+                            .frame(width: 64, height: 64)
+                            .clipShape(.rect(cornerRadius: 14, style: .continuous))
+                            .overlay {
+                                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                                    .strokeBorder(option.id == current ? Theme.accent : Color.secondary.opacity(0.25),
+                                                  lineWidth: option.id == current ? 3 : 1)
+                            }
+                        Text(option.label)
+                            .font(.caption.weight(option.id == current ? .bold : .regular))
+                            .foregroundStyle(option.id == current ? .primary : .secondary)
+                    }
+                    .contentShape(.rect)
+                }
+                .buttonStyle(.plain)
+                .accessibilityAddTraits(option.id == current ? .isSelected : [])
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 6)
     }
 }

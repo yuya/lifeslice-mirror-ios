@@ -50,7 +50,8 @@ swift = ->(dir) { refs.select { |k, _| k.start_with?("#{dir}/") && k.end_with?('
 
 app.add_file_references(swift['App'] + swift['Shared'] + swift['Camera'] + swift['Store'] + swift['Reel'] + swift['Views'])
 # Symbols.xcassets はコントロール用のカスタムシンボル。アプリ本体とウィジェットの両方に入れる。
-app.add_resources([refs['App/Assets.xcassets'], refs['Shared/Symbols.xcassets'], refs['App/PrivacyInfo.xcprivacy']])
+app.add_resources([refs['App/Assets.xcassets'], refs['Shared/Symbols.xcassets'], refs['App/PrivacyInfo.xcprivacy'],
+                   refs['App/Jost-ExtraBold.ttf']])
 
 widgets.add_file_references(swift['Widgets'] + swift['Shared'])
 widgets.add_resources([refs['Shared/Symbols.xcassets'], refs['Widgets/PrivacyInfo.xcprivacy']])
@@ -86,6 +87,8 @@ per_target = {
     'PRODUCT_BUNDLE_IDENTIFIER' => BUNDLE,
     'PRODUCT_NAME' => '$(TARGET_NAME)',
     'ASSETCATALOG_COMPILER_APPICON_NAME' => 'AppIcon',
+    # 設定画面で選べる別のアイコン（鏡文字の LIFE / SLICE）
+    'ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES' => 'AppIconMirrorType',
     'ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME' => 'AccentColor',
     'CODE_SIGN_ENTITLEMENTS' => 'Config/App.entitlements',
     'INFOPLIST_FILE' => 'Config/App-Info.plist',   # 自動生成分に URL スキームを足す
