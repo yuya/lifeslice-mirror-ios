@@ -10,5 +10,14 @@
 	<!-- App Group の名前。entitlements と同じ式から作るので、Bundle ID を手で変えてもずれない -->
 	<key>LSAppGroupIdentifier</key>
 	<string>$(LS_APP_GROUP)</string>
+	<!-- アプリと同じ書体（Jost） -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>Jost-Regular.ttf</string>
+		<string>Jost-Medium.ttf</string>
+		<string>Jost-SemiBold.ttf</string>
+		<string>Jost-Bold.ttf</string>
+		<string>Jost-ExtraBold.ttf</string>
+	</array>
 </dict>
 </plist>

@@ -10,6 +10,8 @@ import SwiftUI
 /// 次にアプリ本体を開いたとき SliceDirector が取り込む。
 @main
 struct LifeSliceCaptureExtension: LockedCameraCaptureExtension {
+    init() { AppFont.register() }
+
     var body: some LockedCameraCaptureExtensionScene {
         LockedCameraCaptureUIScene { session in
             LockedMirrorView(slicer: LockedSlicer(directory: session.sessionContentURL))
@@ -27,6 +29,8 @@ final class LockedSlicer: ObservableObject {
     @Published private(set) var autoCapture = false
     /// AppContext を読み終えたか（読み終えるまでは「自動撮影オフ」の案内も出さない）
     @Published private(set) var contextLoaded = false
+    /// 利用規約に同意しているか（アプリ本体から AppContext で受け取る）。同意していなければ鏡も映さない。
+    @Published private(set) var termsAgreed = false
 
     private let directory: URL
     private let detector = StillnessDetector()
@@ -55,13 +59,18 @@ final class LockedSlicer: ObservableObject {
         generation += 1
         let current = generation
         engine.buffer.keepSeconds = window * 2 + 1.5
-        // 同意がわかるまではバッファに入れない
+        // 同意がわかるまではカメラを動かさない（利用規約に同意していなければ、鏡も映さない）
         engine.slicingEnabled = false
-        engine.start()
         Task { @MainActor [weak self] in
             let context = try? await MirrorCaptureIntent.appContext
             let allowed = context?.autoCapture ?? false
             guard let self, self.generation == current, self.startedAt != nil else { return }
+            self.termsAgreed = context?.termsAgreed ?? false
+            guard self.termsAgreed else {
+                self.contextLoaded = true
+                return
+            }
+            self.engine.start()
             // 場所や集中モードで背景ぼかしを強制しているときは、ここでもぼかして残す
             self.engine.forcedBlur = context?.forceBlur ?? false
             self.contextLoaded = true
@@ -81,6 +90,7 @@ final class LockedSlicer: ObservableObject {
         }
         autoCapture = false
         contextLoaded = false
+        termsAgreed = false
         engine.slicingEnabled = false
         if engine.isFrozen { engine.setFrozen(false) }
         engine.buffer.clear()
@@ -125,7 +135,7 @@ struct LockedMirrorView: View {
                 .frame(width: 9, height: 9)
                 .opacity(pulse ? 0.35 : 1)
             Text(L("自動撮影オン"))
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(.white)
         }
         .padding(.horizontal, 11)
@@ -142,8 +152,10 @@ struct LockedMirrorView: View {
     var body: some View {
         ZStack {
             Color.black.ignoresSafeArea()
-            CameraPreview(engine: slicer.engine)
-                .ignoresSafeArea()
+            if slicer.termsAgreed {
+                CameraPreview(engine: slicer.engine)
+                    .ignoresSafeArea()
+            }
 
             VStack {
                 HStack {
@@ -152,14 +164,14 @@ struct LockedMirrorView: View {
                         recordingBadge
                     } else {
                         Text("LifeSlice Mirror")
-                            .font(.system(size: 15, weight: .heavy, design: .rounded))
+                            .font(.app(size: 15, .heavy))
                             .foregroundStyle(.white.opacity(0.9))
                             .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
                     }
                     Spacer()
                     if slicer.savedCount > 0 {
                         Text("+\(slicer.savedCount)")
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .font(.app(size: 13, .heavy))
                             .foregroundStyle(.white)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 4)
@@ -169,9 +181,19 @@ struct LockedMirrorView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
                 Spacer()
-                if slicer.contextLoaded && !slicer.autoCapture {
-                    Text(L("自動撮影はオフです。アプリでしくみを読んで同意すると、ここでも撮れます。"))
-                        .font(.footnote.weight(.semibold))
+                if slicer.contextLoaded && !slicer.termsAgreed {
+                    Text(L("iPhone のロックを解除して LifeSlice Mirror を開き、利用規約を読んで同意すると使えます。"))
+                        .font(.app(.footnote, .semibold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 10)
+                        .background(Color.white.opacity(0.12), in: .rect(cornerRadius: 14))
+                        .padding(.horizontal, 24)
+                        .padding(.bottom, 24)
+                } else if slicer.contextLoaded && !slicer.autoCapture {
+                    Text(L("自動撮影はオフです。アプリで自動撮影をオンにすると、ここでも撮れます。"))
+                        .font(.app(.footnote, .semibold))
                         .foregroundStyle(.white)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, 16)

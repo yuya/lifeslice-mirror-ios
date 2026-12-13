@@ -14,6 +14,7 @@ struct MirrorView: View {
     @AppStorage(Prefs.Key.consentAnswered) private var consentAnswered = false
     /// 同意した利用規約の版。版が上がったら説明画面をもう一度出す。
     @AppStorage(Prefs.Key.termsVersion) private var termsVersion = ""
+    @AppStorage(Prefs.Key.consentGrantedAt) private var consentGrantedAt: Double = 0
     @AppStorage(Prefs.Key.backgroundBlur) private var backgroundBlur = false
     @AppStorage(Prefs.Key.wideView) private var wideView = false
     @AppStorage(Prefs.Key.slicing) private var slicing = false
@@ -151,13 +152,13 @@ struct MirrorView: View {
         }
         .onChange(of: backgroundBlur) { _, on in engine.backgroundBlur = on }
         .sheet(isPresented: $showConsentSheet) {
-            ConsentView { agreed, turnOn in
-                if agreed { CaptureConsent.grant(turnOn: turnOn) } else { CaptureConsent.withdraw() }
+            ConsentView(startChecked: CaptureConsent.isGranted) { _, turnOn in
+                CaptureConsent.grant(turnOn: turnOn)
                 director.consentChanged()
-                director.setCollecting(agreed && turnOn)
+                director.setCollecting(turnOn)
                 showConsentSheet = false
             }
-            .fontDesign(.rounded)
+            .font(.app(.body))
         }
         .onChange(of: wideView) { _, on in engine.wideView = on }
         // 鏡から始める合図：開いている一覧・リール・設定を閉じ、ツールのパネルも畳む
@@ -169,15 +170,18 @@ struct MirrorView: View {
         // アプリを離れている間は画面の明るさを元に戻し、戻ってきたら点け直す
         .onChange(of: scenePhase) { _, phase in ScreenLight.set(on: lightOn && phase == .active) }
         .onDisappear { ScreenLight.set(on: false) }
-        // 初回：自動撮影のしくみを説明して同意をもらう。答えるまでカメラは動かさない（SliceDirector.reconcile）。
-        .fullScreenCover(isPresented: Binding(get: { !consentAnswered || (CaptureConsent.grantedAt != nil && termsVersion != Terms.version) }, set: { _ in })) {
-            ConsentView { agreed, turnOn in
-                if agreed { CaptureConsent.grant(turnOn: turnOn) } else { CaptureConsent.withdraw() }
+        // 初回：しくみを説明し、利用規約を最後まで読んで同意してもらう。鏡として使うだけでも同意が要る。
+        // 同意するまでカメラは動かさない（SliceDirector.reconcile）。規約の版が上がったときも、もう一度出す。
+        .fullScreenCover(isPresented: Binding(get: {
+            !consentAnswered || consentGrantedAt <= 0 || termsVersion != Terms.version
+        }, set: { _ in })) {
+            ConsentView { _, turnOn in
+                CaptureConsent.grant(turnOn: turnOn)
                 consentAnswered = true
                 director.consentChanged()
             }
             .interactiveDismissDisabled()
-            .fontDesign(.rounded)
+            .font(.app(.body))
         }
         // お知らせは数秒で消す
         .task(id: director.notice?.id) {
@@ -192,14 +196,14 @@ struct MirrorView: View {
                 .environmentObject(reels)
                 .environment(\.returnToMirror, { showGallery = false })
                 .tint(Theme.accent)
-                .fontDesign(.rounded)
+                .font(.app(.body))
         }
         .sheet(isPresented: $showSettings, onDismiss: { director.setMirrorVisible(true) }) {
             SettingsView()
                 .environmentObject(director)
                 .environmentObject(reels)
                 .tint(Theme.accent)
-                .fontDesign(.rounded)
+                .font(.app(.body))
         }
     }
 
@@ -299,9 +303,9 @@ struct MirrorView: View {
 
     private func notice(title: String, message: String, button: String?, action: @escaping () -> Void) -> some View {
         VStack(spacing: 12) {
-            Text(title).font(.title3.bold())
+            Text(title).font(.app(.title3, .bold))
             Text(message)
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
             if let button {
@@ -368,7 +372,7 @@ struct MirrorView: View {
             // 撮影中は同じ場所に「自動撮影オン」が出るので、名前は隠す
             Text("LifeSlice Mirror")
                 // 鏡文字アイコンと同じ書体（Jost ExtraBold）
-                .font(.custom("Jost-ExtraBold", size: 17, relativeTo: .subheadline))
+                .font(.app(size: 17, .heavy, relativeTo: .subheadline))
                 .foregroundStyle(.white.opacity(0.9))
                 .shadow(color: .black.opacity(0.35), radius: 4, y: 1)
                 .opacity(showsRecordingBadge || showsOffBadge || showsGuardBadge ? 0 : 1)
@@ -416,7 +420,7 @@ struct MirrorView: View {
             showGallery = true
         } label: {
             Label(notice.text, systemImage: "camera.fill")
-                .font(.subheadline.weight(.bold))
+                .font(.app(.subheadline, .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.leading)
                 .padding(.horizontal, 16)
@@ -429,7 +433,7 @@ struct MirrorView: View {
 
     private func statusCapsule(_ text: String, symbol: String) -> some View {
         Label(text, systemImage: symbol)
-            .font(.caption.weight(.bold))
+            .font(.app(.caption, .bold))
             .multilineTextAlignment(.leading)
             .frame(maxWidth: 320)
             .fixedSize(horizontal: false, vertical: true)
@@ -564,7 +568,7 @@ struct MirrorView: View {
 
                 if plusOne {
                     Text("+1")
-                        .font(.system(size: 13, weight: .heavy, design: .rounded))
+                        .font(.app(size: 13, .heavy))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 3)

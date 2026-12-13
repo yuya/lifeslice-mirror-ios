@@ -11,6 +11,9 @@ struct LifeSliceMirrorApp: App {
     init() {
         // アプリスイッチャーのサムネイルに顔を残さない
         PrivacyShield.install()
+        // アプリ全体の書体（Jost）を登録し、UIKit の部品にも当てる
+        AppFont.register()
+        AppFont.applyToUIKit()
     }
 
     var body: some Scene {
@@ -21,7 +24,7 @@ struct LifeSliceMirrorApp: App {
                 .environmentObject(director.store)
                 .environmentObject(director.reels)
                 .tint(Theme.accent)
-                .fontDesign(.rounded)
+                .font(.app(.body))
                 .preferredColorScheme(.dark)
                 .environment(\.locale, L10n.locale)
                 // 言語を切り替えたら画面を作り直して、全部の文言を引き直す

@@ -8,6 +8,7 @@ enum Prefs {
         static let slicing = "slicing.enabled"           // スライスを集めるか（オフ＝ただの鏡）
         static let backgroundBlur = "mirror.blur"        // 背景ぼかし
         static let wideView = "mirror.wide"              // 4:3（引きの絵）
+        static let showShare = "ui.showShare"            // 共有ボタンを出すか（既定はオフ。シェアをあおらない）
         static let autoSlice = "auto.still"              // 静止を検知して自動で撮る
         static let driftSlice = "auto.drift"             // 静止しなかったら立ち去り際に 1 コマ
         static let cooldown = "auto.cooldown"            // 自動スライスの最短間隔（秒）
@@ -38,6 +39,7 @@ enum Prefs {
         Key.slicing: false,
         Key.backgroundBlur: false,
         Key.wideView: false,
+        Key.showShare: false,
         Key.autoSlice: true,
         Key.driftSlice: true,
         Key.cooldown: 30.0,
@@ -107,7 +109,8 @@ enum CaptureConsent {
     }
 
     /// 初回の説明画面に答えたか（「使わない」を選んだときも true）。答えるまでカメラは動かさない。
-    static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) && !needsReconsent }
+    /// 鏡を使いはじめてよいか。利用規約（いまの版）に同意していること。鏡として使うだけでも必要。
+    static var isAnswered: Bool { ud.bool(forKey: Prefs.Key.consentAnswered) && isGranted }
 
     /// 同意する。自動撮影をオンにするかは、同意の画面で利用者が自分で選ぶ（turnOn）。
     static func grant(turnOn: Bool) {
@@ -130,7 +133,8 @@ enum CaptureConsent {
     /// 同意・取り消し・「スライスを集める」の切り替えのたびと、起動のたびに呼ぶ。
     static func syncLockedCapture() {
         let context = MirrorAppContext(autoCapture: Prefs.collecting,
-                                       forceBlur: CaptureGuard.shared.forcesBlur)
+                                       forceBlur: CaptureGuard.shared.forcesBlur,
+                                       termsAgreed: CaptureConsent.isGranted)
         Task {
             try? await MirrorCaptureIntent.updateAppContext(context)
         }

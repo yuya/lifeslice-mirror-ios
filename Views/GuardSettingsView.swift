@@ -14,11 +14,11 @@ struct GuardSettingsView: View {
             Section {
                 HStack(spacing: 12) {
                     Image(systemName: statusSymbol)
-                        .font(.title3)
+                        .font(.app(.title3))
                         .foregroundStyle(statusColor)
                         .frame(width: 28)
                     Text(statusText)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } header: {
@@ -34,13 +34,13 @@ struct GuardSettingsView: View {
                             VStack(alignment: .leading, spacing: 3) {
                                 Text(place.name).foregroundStyle(.primary)
                                 Text(L("半径 %d m・%@", Int(place.radius), place.action.label))
-                                    .font(.footnote)
+                                    .font(.app(.footnote))
                                     .foregroundStyle(.secondary)
                             }
                             Spacer()
                             if captureGuard.insidePlaceIDs.contains(place.id) {
                                 Text(L("いまここ"))
-                                    .font(.caption.weight(.bold))
+                                    .font(.app(.caption, .bold))
                                     .foregroundStyle(.orange)
                             }
                         }

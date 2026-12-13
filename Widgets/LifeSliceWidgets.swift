@@ -5,6 +5,8 @@ import WidgetKit
 
 @main
 struct LifeSliceWidgetBundle: WidgetBundle {
+    init() { AppFont.register() }
+
     var body: some Widget {
         LatestSliceWidget()
         SliceCountWidget()
@@ -70,7 +72,7 @@ struct LatestSliceView: View {
         photo
             .overlay(alignment: .bottomLeading) {
                 Text("\(entry.state.count)")
-                    .font(.system(size: 22, weight: .heavy, design: .rounded))
+                    .font(.app(size: 22, .heavy))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.6), radius: 3)
                     .padding(12)
@@ -126,7 +128,7 @@ struct SliceCountView: View {
                     Text("slices")
                 } currentValueLabel: {
                     Text("\(entry.state.count)")
-                        .font(.system(size: 16, weight: .heavy, design: .rounded))
+                        .font(.app(size: 16, .heavy))
                 }
                 .gaugeStyle(.accessoryCircularCapacity)
             case .accessoryInline:
@@ -134,11 +136,11 @@ struct SliceCountView: View {
             default:
                 VStack(alignment: .leading, spacing: 2) {
                     Label("LifeSlice", systemImage: "face.smiling")
-                        .font(.system(size: 13, weight: .bold, design: .rounded))
+                        .font(.app(size: 13, .bold))
                     Text("\(entry.state.count) slices")
-                        .font(.system(size: 20, weight: .heavy, design: .rounded))
+                        .font(.app(size: 20, .heavy))
                     Text(entry.state.remainingToReel == 0 ? L("リールが作れます") : L("リールまであと %d", entry.state.remainingToReel))
-                        .font(.system(size: 12, weight: .medium, design: .rounded))
+                        .font(.app(size: 12, .medium))
                         .opacity(0.8)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

@@ -68,9 +68,9 @@ struct GalleryView: View {
                     ForEach(months) { month in
                         VStack(alignment: .leading, spacing: 8) {
                             HStack(alignment: .firstTextBaseline) {
-                                Text(month.title).font(.headline)
+                                Text(month.title).font(.app(.headline))
                                 Text("\(month.slices.count)")
-                                    .font(.subheadline.monospacedDigit())
+                                    .font(.app(.subheadline).monospacedDigit())
                                     .foregroundStyle(.secondary)
                             }
                             .padding(.horizontal, 16)
@@ -137,7 +137,7 @@ struct GalleryView: View {
                 SlicePagerView(startAt: slice)
                     .environmentObject(store)
                     .tint(Theme.accent)
-                    .fontDesign(.rounded)
+                    .font(.app(.body))
             }
             .navigationDestination(isPresented: $showStudio) {
                 ReelStudioView()
@@ -195,7 +195,7 @@ struct GalleryView: View {
     private var backBar: some View {
         Button { dismiss() } label: {
             Label(L("鏡にもどる"), systemImage: "chevron.down")
-                .font(.subheadline.weight(.bold))
+                .font(.app(.subheadline, .bold))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 12)
                 .contentShape(.rect)
@@ -215,7 +215,7 @@ struct GalleryView: View {
     private var selectionBar: some View {
         HStack(spacing: 12) {
             Text(picked.isEmpty ? L("捨てるスライスを選んでください") : L("%d 枚を選択中", picked.count))
-                .font(.subheadline.weight(.semibold))
+                .font(.app(.subheadline, .semibold))
                 .foregroundStyle(.secondary)
             Spacer()
             Button(role: .destructive) {
@@ -250,7 +250,7 @@ struct GalleryView: View {
                 .clipped()
                 .overlay(alignment: .bottomLeading) {
                     Text("\(Calendar.current.component(.day, from: slice.date))")
-                        .font(.system(size: 11, weight: .bold, design: .monospaced))
+                        .font(.app(size: 11, .bold))
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.7), radius: 2)
                         .padding(5)
@@ -282,23 +282,23 @@ struct GalleryView: View {
         return VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 6) {
                 Text("\(count)")
-                    .font(.system(size: 44, weight: .heavy, design: .rounded))
+                    .font(.app(size: 44, .heavy))
                     .monospacedDigit()
                 Text("slices")
-                    .font(.title3.weight(.semibold))
+                    .font(.app(.title3, .semibold))
                     .foregroundStyle(.secondary)
                 Spacer()
             }
 
             if ready {
                 Text(L("もう十分たまってます。ぱらぱら動かしてみましょう。"))
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
                 Button {
                     showStudio = true
                 } label: {
                     Label(L("リールにする"), systemImage: "film.stack")
-                        .font(.headline)
+                        .font(.app(.headline))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
@@ -308,7 +308,7 @@ struct GalleryView: View {
                 ProgressView(value: Double(count), total: Double(max(threshold, 1)))
                     .tint(Theme.accent)
                 Text(L("あと %d 枚でリールが作れます。鏡を見るたびに勝手にたまります。", threshold - count))
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
             }
         }
@@ -320,9 +320,9 @@ struct GalleryView: View {
     private var reelHistory: some View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(alignment: .firstTextBaseline) {
-                Text(L("これまでのリール")).font(.headline)
+                Text(L("これまでのリール")).font(.app(.headline))
                 Text("\(reels.records.count)")
-                    .font(.subheadline.monospacedDigit())
+                    .font(.app(.subheadline).monospacedDigit())
                     .foregroundStyle(.secondary)
             }
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 4), spacing: 8) {
@@ -340,7 +340,7 @@ struct GalleryView: View {
             ReelPlayerSheet(record: record)
                 .environmentObject(reels)
                 .tint(Theme.accent)
-                .fontDesign(.rounded)
+                .font(.app(.body))
         }
     }
 
@@ -350,11 +350,11 @@ struct GalleryView: View {
                 .font(.system(size: 40))
                 .foregroundStyle(.secondary)
             Text(L("まだ 1 枚もありません"))
-                .font(.headline)
+                .font(.app(.headline))
             Text(CaptureConsent.isGranted
                  ? L("いつもどおり鏡として使ってください。\n止まった瞬間の前後から、自動で 1 コマ撮って残します。")
                  : L("自動撮影は使っていません。\n設定の「しくみを読んで自動撮影を使う」から始められます。"))
-                .font(.subheadline)
+                .font(.app(.subheadline))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -367,6 +367,8 @@ struct GalleryView: View {
 /// 1 枚を大きく見る。左右スワイプで前後のスライスへ。
 struct SlicePagerView: View {
     @EnvironmentObject private var store: SliceStore
+    /// 共有ボタンは、設定でオンにしたときだけ出す（シェアをあおらない）
+    @AppStorage(Prefs.Key.showShare) private var showShare = false
     @Environment(\.dismiss) private var dismiss
     @State private var currentID: UUID
     @State private var confirmDelete = false
@@ -395,25 +397,27 @@ struct SlicePagerView: View {
                 VStack(spacing: 4) {
                     Text(current.date.formatted(.dateTime.year().month().day().weekday().hour().minute()
                         .locale(L10n.locale)))
-                        .font(.headline)
+                        .font(.app(.headline))
                     Text(current.caption)
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                     if let index = ordered.firstIndex(where: { $0.id == current.id }) {
                         Text("\(index + 1) / \(ordered.count)")
-                            .font(.caption.monospacedDigit())
+                            .font(.app(.caption).monospacedDigit())
                             .foregroundStyle(.tertiary)
                     }
                 }
 
                 HStack(spacing: 12) {
-                    ShareLink(item: store.url(for: current)) {
-                        Label(L("共有"), systemImage: "square.and.arrow.up")
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, 6)
+                    if showShare {
+                        ShareLink(item: store.url(for: current)) {
+                            Label(L("共有"), systemImage: "square.and.arrow.up")
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 6)
+                        }
+                        .buttonStyle(.bordered)
+                        .buttonBorderShape(.capsule)
                     }
-                    .buttonStyle(.bordered)
-                    .buttonBorderShape(.capsule)
 
                     Button(role: .destructive) {
                         confirmDelete = true

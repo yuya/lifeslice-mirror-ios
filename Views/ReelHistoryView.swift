@@ -29,7 +29,7 @@ struct ReelPoster: View {
             .clipShape(.rect(cornerRadius: 10))
             .overlay(alignment: .topLeading) {
                 Text(record.isVideo ? "MP4" : "GIF")
-                    .font(.system(size: 9, weight: .heavy, design: .monospaced))
+                    .font(.app(size: 9, .heavy))
                     .foregroundStyle(Theme.ink)
                     .padding(.horizontal, 5)
                     .padding(.vertical, 2)
@@ -38,7 +38,7 @@ struct ReelPoster: View {
             }
             .overlay(alignment: .bottomLeading) {
                 Text(record.createdAt.formatted(.dateTime.month(.defaultDigits).day().locale(L10n.locale)))
-                    .font(.system(size: 10, weight: .bold, design: .monospaced))
+                    .font(.app(size: 10, .bold))
                     .foregroundStyle(.white)
                     .shadow(color: .black.opacity(0.7), radius: 2)
                     .padding(5)
@@ -61,6 +61,8 @@ struct ReelPlayerSheet: View {
     @Environment(\.dismiss) private var dismiss
     @State private var savedToPhotos: Bool?
     @State private var confirmDelete = false
+    /// 共有ボタンは、設定でオンにしたときだけ出す（シェアをあおらない）
+    @AppStorage(Prefs.Key.showShare) private var showShare = false
 
     private var info: String {
         let size = ByteCountFormatter.string(fromByteCount: Int64(record.bytes), countStyle: .file)
@@ -84,20 +86,22 @@ struct ReelPlayerSheet: View {
 
             VStack(spacing: 4) {
                 Text(record.createdAt.formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale)))
-                    .font(.headline)
+                    .font(.app(.headline))
                 Text(info)
-                    .font(.subheadline.monospacedDigit())
+                    .font(.app(.subheadline).monospacedDigit())
                     .foregroundStyle(.secondary)
             }
 
             HStack(spacing: 10) {
-                ShareLink(item: url) {
-                    Label(L("共有"), systemImage: "square.and.arrow.up")
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 6)
+                if showShare {
+                    ShareLink(item: url) {
+                        Label(L("共有"), systemImage: "square.and.arrow.up")
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 6)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .buttonBorderShape(.capsule)
                 }
-                .buttonStyle(.borderedProminent)
-                .buttonBorderShape(.capsule)
 
                 Button {
                     Task { savedToPhotos = await PhotoAlbum.save(fileURL: url, isVideo: record.isVideo) }

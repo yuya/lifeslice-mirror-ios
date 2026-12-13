@@ -12,6 +12,8 @@ struct ConsentView: View {
     let onAnswer: (_ agreed: Bool, _ turnOn: Bool) -> Void
     @State private var termsChecked = false
     @State private var turnOn = false
+    /// 利用規約の全文を最後まで読んだか。読むまでは同意のチェックを入れられない（＝はじめられない）。
+    @State private var termsRead = false
     @State private var showTerms = false
 
     var body: some View {
@@ -20,10 +22,10 @@ struct ConsentView: View {
                 VStack(alignment: .leading, spacing: 22) {
                     VStack(alignment: .leading, spacing: 8) {
                         Text(L("LifeSlice Mirror の自動撮影について"))
-                            .font(.title2.bold())
+                            .font(.app(.title2, .bold))
                             .fixedSize(horizontal: false, vertical: true)
                         Text(L("自動撮影は、あなたが自分でオンにしたときだけ動きます。オンにする前に、しくみを確認してください。"))
-                            .font(.subheadline)
+                            .font(.app(.subheadline))
                             .foregroundStyle(.secondary)
                     }
                     .padding(.top, 36)
@@ -56,15 +58,21 @@ struct ConsentView: View {
             VStack(alignment: .leading, spacing: 12) {
                 HStack(spacing: 10) {
                     Button {
-                        termsChecked.toggle()
-                        if !termsChecked { turnOn = false }
+                        if termsRead {
+                            termsChecked.toggle()
+                            if !termsChecked { turnOn = false }
+                        } else {
+                            // まだ読んでいなければ、チェックの代わりに全文を開く
+                            showTerms = true
+                        }
                     } label: {
                         HStack(spacing: 10) {
                             Image(systemName: termsChecked ? "checkmark.square.fill" : "square")
                                 .font(.title3)
                                 .foregroundStyle(termsChecked ? Theme.accent : .secondary)
+                                .opacity(termsRead ? 1 : 0.45)
                             Text(L("利用規約を読み、内容に同意します"))
-                                .font(.subheadline.weight(.semibold))
+                                .font(.app(.subheadline, .semibold))
                                 .multilineTextAlignment(.leading)
                                 .fixedSize(horizontal: false, vertical: true)
                         }
@@ -73,36 +81,39 @@ struct ConsentView: View {
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(termsChecked ? .isSelected : [])
                     Spacer(minLength: 0)
-                    Button(L("全文を読む")) { showTerms = true }
-                        .font(.subheadline)
+                    Button(termsRead ? L("全文を読む") : L("全文を読む（必須）")) { showTerms = true }
+                        .font(.app(.subheadline))
                         .foregroundStyle(Theme.accent)
                 }
 
                 // 自動撮影は、同意したうえで自分でオンにしたときだけ動く（最初はオフ）
                 Toggle(isOn: $turnOn) {
                     Text(L("自動撮影をオンにする"))
-                        .font(.subheadline.weight(.semibold))
+                        .font(.app(.subheadline, .semibold))
                 }
                 .tint(.red)
                 .disabled(!termsChecked)
 
-                Text(termsChecked
-                     ? L("オフのままでも、鏡アプリとして使えます。あとから左上の「自動撮影オフ」をタップするか、設定でオンにできます。")
-                     : L("自動撮影を使うには、利用規約への同意が必要です。同意しなくても、鏡アプリとして使えます。"))
-                    .font(.footnote)
+                Text(!termsRead
+                     ? L("はじめるには、利用規約を最後まで読んでから、同意にチェックを入れてください。鏡として使うときも同じです。")
+                     : !termsChecked
+                     ? L("同意にチェックを入れると、はじめられます。")
+                     : L("オフのままでも、鏡アプリとして使えます。あとから左上の「自動撮影オフ」をタップするか、設定でオンにできます。"))
+                    .font(.app(.footnote))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
 
                 Button {
-                    onAnswer(termsChecked, termsChecked && turnOn)
+                    onAnswer(true, turnOn)
                 } label: {
                     Text(termsChecked && turnOn ? L("自動撮影をオンにしてはじめる") : L("鏡としてはじめる"))
-                        .font(.headline)
+                        .font(.app(.headline))
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 6)
                 }
                 .buttonStyle(.borderedProminent)
                 .tint(termsChecked && turnOn ? Color.red : Theme.accent)
+                .disabled(!termsChecked)
                 .padding(.top, 2)
             }
             .padding(.horizontal, 26)
@@ -111,8 +122,11 @@ struct ConsentView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .preferredColorScheme(.dark)
-        .sheet(isPresented: $showTerms) { TermsView() }
+        .sheet(isPresented: $showTerms) {
+            TermsView { termsRead = true }
+        }
         .onAppear {
+            termsRead = startChecked
             termsChecked = startChecked
             turnOn = startChecked && startOn
         }
@@ -127,10 +141,10 @@ struct ConsentView: View {
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
-                    .font(.headline)
+                    .font(.app(.headline))
                     .fixedSize(horizontal: false, vertical: true)
                 Text(detail)
-                    .font(.subheadline)
+                    .font(.app(.subheadline))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -149,7 +163,7 @@ struct GuardBadge: View {
                 .font(.system(size: 11, weight: .bold))
                 .foregroundStyle(.orange)
             Text(L("自動撮影お休み中・%@", reason))
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(.white.opacity(0.9))
                 .lineLimit(1)
         }
@@ -175,7 +189,7 @@ struct RecordingBadge: View {
                 .frame(width: 9, height: 9)
                 .opacity(isOn && pulse ? 0.35 : 1)
             Text(isOn ? L("自動撮影オン") : L("自動撮影オフ"))
-                .font(.caption.weight(.bold))
+                .font(.app(.caption, .bold))
                 .foregroundStyle(.white.opacity(isOn ? 1 : 0.75))
         }
         .padding(.horizontal, 11)
@@ -213,7 +227,7 @@ enum Terms {
         Article(title: "第1条（この規約について）", items: [
             "1. この規約は、LifeSlice Mirror（以下「本アプリ」）の提供者として App Store に表示される者（以下「開発者」）と、本アプリを使う方（以下「利用者」）との間で、本アプリ、特にその自動撮影機能の利用条件を定めるものです。",
             "2. この規約は、App Store を通じて本アプリを入手したときに適用される使用許諾契約に加えて適用されます。両者の内容が異なる場合、自動撮影機能とそれによって撮影された画像の扱いについては、この規約が優先します。",
-            "3. 本アプリの自動撮影機能は、利用者がこの規約に同意した場合に限り使えます。利用者は、同意の画面でチェックを入れて同意のボタンを押すことにより、この規約の内容に同意し、これを本アプリの利用に関する契約の内容とすることに合意します。",
+            "3. 本アプリは、利用者がこの規約を最後まで読み、同意した場合に限り使えます（自動撮影を使わず鏡として使う場合を含みます）。利用者は、同意の画面でチェックを入れてはじめるボタンを押すことにより、この規約の内容に同意し、これを本アプリの利用に関する契約の内容とすることに合意します。",
             "4. 利用者が未成年の場合は、親権者などの法定代理人の同意を得たうえで同意してください。",
         ]),
         Article(title: "第2条（自動撮影のしくみ）", items: [
@@ -267,7 +281,7 @@ enum Terms {
         Article(title: "1. About these terms", items: [
             "1.1 These terms set out the conditions for using LifeSlice Mirror (\"the app\"), and in particular its auto capture feature, between the person shown on the App Store as the provider of the app (\"the developer\") and you, the person using it.",
             "1.2 These terms apply in addition to the license agreement that applies when you obtain the app through the App Store. Where the two differ, these terms prevail with respect to auto capture and the images it captures.",
-            "1.3 You may use the app's auto capture only if you agree to these terms. By checking the box and tapping the agree button on the consent screen, you agree to these terms and agree that they form the contract for your use of the app.",
+            "1.3 You may use the app only if you read these terms to the end and agree to them, including when you use it only as a mirror without auto capture. By checking the box and tapping the start button on the consent screen, you agree to these terms and agree that they form the contract for your use of the app.",
             "1.4 If you are a minor, get the consent of a parent or legal guardian before you agree.",
         ]),
         Article(title: "2. How auto capture works", items: [
@@ -321,21 +335,24 @@ enum Terms {
 /// 利用規約の全文。同意画面と設定から開く。
 struct TermsView: View {
     @Environment(\.dismiss) private var dismiss
+    /// 同意の画面から開いたとき：最後までスクロールしたら呼ぶ（読み終えるまで同意できない）
+    var onReadToEnd: (() -> Void)? = nil
+    @State private var reachedEnd = false
 
     var body: some View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 22) {
                     Text(L("制定日 %@（第 %@ 版）", Terms.effective, Terms.version))
-                        .font(.footnote)
+                        .font(.app(.footnote))
                         .foregroundStyle(.secondary)
                     ForEach(Terms.articles) { article in
                         VStack(alignment: .leading, spacing: 8) {
                             Text(article.title)
-                                .font(.headline)
+                                .font(.app(.headline))
                             ForEach(article.items, id: \.self) { item in
                                 Text(item)
-                                    .font(.subheadline)
+                                    .font(.app(.subheadline))
                                     .fixedSize(horizontal: false, vertical: true)
                             }
                         }
@@ -344,6 +361,40 @@ struct TermsView: View {
                 .padding(.horizontal, 22)
                 .padding(.vertical, 16)
                 .textSelection(.enabled)
+            }
+            // 最後まで見えたら「読んだ」とする（短い画面で全部見えているときも含む）
+            .onScrollGeometryChange(for: Bool.self) { geometry in
+                geometry.visibleRect.maxY >= geometry.contentSize.height - 24
+            } action: { _, atEnd in
+                guard atEnd, !reachedEnd else { return }
+                reachedEnd = true
+                onReadToEnd?()
+            }
+            .safeAreaInset(edge: .bottom) {
+                if onReadToEnd != nil {
+                    Group {
+                        if reachedEnd {
+                            Button {
+                                dismiss()
+                            } label: {
+                                Text(L("読みました"))
+                                    .font(.app(.headline))
+                                    .frame(maxWidth: .infinity)
+                                    .padding(.vertical, 6)
+                            }
+                            .buttonStyle(.borderedProminent)
+                        } else {
+                            Label(L("最後までスクロールしてください"), systemImage: "arrow.down")
+                                .font(.app(.subheadline, .semibold))
+                                .foregroundStyle(.secondary)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, 10)
+                        }
+                    }
+                    .padding(.horizontal, 22)
+                    .padding(.vertical, 10)
+                    .background(.bar)
+                }
             }
             .navigationTitle(L("利用規約"))
             .navigationBarTitleDisplayMode(.inline)

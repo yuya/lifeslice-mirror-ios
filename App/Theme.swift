@@ -38,7 +38,7 @@ struct ToolButton: View {
         Button(action: action) {
             Group {
                 if let text {
-                    Text(text).font(.system(size: 13, weight: .bold, design: .rounded)).monospacedDigit()
+                    Text(text).font(.app(size: 13, .bold)).monospacedDigit()
                 } else {
                     Image(systemName: symbol).font(.system(size: 16, weight: .semibold))
                 }
@@ -106,7 +106,7 @@ struct ChipRow<Item: Identifiable & Equatable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.app(.caption, .semibold))
                 .foregroundStyle(.secondary)
             FlowLayout(spacing: 8) {
                 ForEach(items) { item in
@@ -115,7 +115,7 @@ struct ChipRow<Item: Identifiable & Equatable>: View {
                         selection = item
                     } label: {
                         Text(label(item))
-                            .font(.subheadline.weight(.semibold))
+                            .font(.app(.subheadline, .semibold))
                             .foregroundStyle(selected ? Theme.ink : .white)
                             .padding(.horizontal, 14)
                             .padding(.vertical, 9)

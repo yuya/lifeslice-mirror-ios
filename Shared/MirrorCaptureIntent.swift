@@ -9,6 +9,8 @@ struct MirrorAppContext: Codable, Sendable {
     var autoCapture: Bool? = nil
     /// 場所や集中モードで背景ぼかしを強制しているか（最後にアプリで判定した結果）。
     var forceBlur: Bool? = nil
+    /// 利用規約に同意しているか。同意していなければ、ロック中の鏡も映さない。
+    var termsAgreed: Bool? = nil
 }
 
 struct MirrorCaptureIntent: CameraCaptureIntent {

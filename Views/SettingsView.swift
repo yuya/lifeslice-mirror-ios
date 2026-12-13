@@ -26,6 +26,7 @@ struct SettingsView: View {
     @ObservedObject private var captureGuard = CaptureGuard.shared
     @State private var showTerms = false
     @State private var confirmWithdraw = false
+    @AppStorage(Prefs.Key.showShare) private var showShare = false
 
     private var consented: Bool { consentGrantedAt > 0 }
 
@@ -161,6 +162,14 @@ struct SettingsView: View {
                 }
 
                 Section {
+                    Toggle(L("共有ボタンを出す"), isOn: $showShare)
+                } header: {
+                    Text(L("共有"))
+                } footer: {
+                    Text(L("オフのあいだは、スライスやリールを他のアプリへ送るボタンを出しません。写真アプリへの保存はできます。"))
+                }
+
+                Section {
                     Toggle(L("振動しない"), isOn: $quietMode)
                 } header: {
                     Text(L("撮れたときの合図"))
@@ -217,9 +226,9 @@ struct SettingsView: View {
                     Button(L("自動撮影のしくみをもう一度見る")) { showConsent = true }
                     Button(L("同意を取り消す"), role: .destructive) { confirmWithdraw = true }
                 } header: {
-                    Text(L("自動撮影への同意"))
+                    Text(L("利用規約への同意"))
                 } footer: {
-                    Text(L("%@ に同意しました。取り消すと自動では撮らなくなり、ただの鏡になります。これまでのスライスとリールは残ります。",
+                    Text(L("%@ に同意しました。取り消すと、もう一度同意するまで鏡も使えなくなります。これまでのスライスとリールは残ります。",
                            Date(timeIntervalSince1970: consentGrantedAt)
                                .formatted(.dateTime.year().month().day().hour().minute().locale(L10n.locale))))
                 }
@@ -281,14 +290,17 @@ struct SettingsView: View {
             } message: {
                 Text(L("確認のため「%@」と入力してください。", deleteKeyword))
             }
-            .confirmationDialog(L("自動撮影をやめますか？"), isPresented: $confirmWithdraw, titleVisibility: .visible) {
+            .confirmationDialog(L("利用規約への同意を取り消しますか？"), isPresented: $confirmWithdraw, titleVisibility: .visible) {
                 Button(L("同意を取り消す"), role: .destructive) {
                     CaptureConsent.withdraw()
+                    slicing = false
                     consentGrantedAt = 0
                     director.consentChanged()
+                    // 鏡に戻ると、同意の画面が出る
+                    dismiss()
                 }
             } message: {
-                Text(L("これからは自動で撮りません。これまでのスライスとリールは残ります。"))
+                Text(L("取り消すと、もう一度同意するまで鏡も使えなくなります。自動撮影もオフになります。これまでのスライスとリールは残ります。"))
             }
             .sheet(isPresented: $showTerms) { TermsView() }
             .sheet(isPresented: $showConsent) {
@@ -304,7 +316,7 @@ struct SettingsView: View {
                     director.consentChanged()
                     showConsent = false
                 }
-                .fontDesign(.rounded)
+                .font(.app(.body))
             }
             .alert(L("写真へのアクセスが許可されていません"), isPresented: $photosDenied) {
                 Button("OK", role: .cancel) {}
@@ -352,7 +364,7 @@ private struct AppIconPicker: View {
                                                   lineWidth: option.id == current ? 3 : 1)
                             }
                         Text(option.label)
-                            .font(.caption.weight(option.id == current ? .bold : .regular))
+                            .font(.app(.caption, option.id == current ? .bold : .regular))
                             .foregroundStyle(option.id == current ? .primary : .secondary)
                     }
                     .contentShape(.rect)

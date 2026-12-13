@@ -148,7 +148,7 @@ struct ReelStudioView: View {
             }
             .presentationDetents([.height(470)])
             .tint(Theme.accent)
-            .fontDesign(.rounded)
+            .font(.app(.body))
         }
         .alert(L("書き出せませんでした"), isPresented: Binding(get: { errorMessage != nil },
                                                     set: { if !$0 { errorMessage = nil } })) {
@@ -193,9 +193,9 @@ struct ReelStudioView: View {
                 } label: {
                     VStack(spacing: 2) {
                         Text(item.title)
-                            .font(.system(size: 13, weight: .heavy, design: .rounded))
+                            .font(.app(size: 13, .heavy))
                         Text(currentValue(of: item))
-                            .font(.system(size: 10, weight: .semibold, design: .rounded))
+                            .font(.app(size: 10, .semibold))
                             .foregroundStyle(on ? Theme.ink.opacity(0.7) : .secondary)
                             .lineLimit(1)
                             .minimumScaleFactor(0.7)
@@ -230,7 +230,7 @@ struct ReelStudioView: View {
             if options.colors.supportsPixelate {
                 // 携帯ゲーム機／白黒2値だけ：横 160 ドット前後まで粗くして、ドット感を出す
                 Toggle(L("ピクセル化（ドットを粗く）"), isOn: $options.pixelate)
-                    .font(.subheadline.weight(.semibold))
+                    .font(.app(.subheadline, .semibold))
                     .tint(Theme.accent)
             }
             sampleNote
@@ -256,7 +256,7 @@ struct ReelStudioView: View {
 
     private var sampleNote: some View {
         Text(L("見本は、えらんだ範囲のいちばん新しいスライスで作っています。"))
-            .font(.caption)
+            .font(.app(.caption))
             .foregroundStyle(.secondary)
             .padding(.horizontal, 20)
     }
@@ -357,7 +357,7 @@ struct ReelStudioView: View {
                 DatePicker(L("この日から"), selection: $periodFrom, in: ...Date(), displayedComponents: .date)
                 DatePicker(L("この日まで"), selection: $periodTo, in: ...Date(), displayedComponents: .date)
             }
-            .font(.subheadline.weight(.semibold))
+            .font(.app(.subheadline, .semibold))
             .environment(\.locale, L10n.locale)
             .padding(14)
             .background(Theme.card, in: .rect(cornerRadius: 18))
@@ -383,7 +383,7 @@ struct ReelStudioView: View {
                     ProgressView()
                 } else {
                     Text(L("この範囲にスライスがありません"))
-                        .font(.subheadline)
+                        .font(.app(.subheadline))
                         .foregroundStyle(.secondary)
                 }
             } else {
@@ -404,7 +404,7 @@ struct ReelStudioView: View {
         .overlay(alignment: .bottomTrailing) {
             if chosen.count > Self.previewLimit {
                 Text(L("プレビューは直近 %d コマ", Self.previewLimit))
-                    .font(.caption2.weight(.semibold))
+                    .font(.app(.caption2, .semibold))
                     .padding(.horizontal, 9)
                     .padding(.vertical, 5)
                     .background(.black.opacity(0.6), in: .capsule)
@@ -457,7 +457,7 @@ struct ReelStudioView: View {
                 Task { await export() }
             } label: {
                 Text(exporting ? L("書き出し中…") : L("%d コマを %@ にする", chosen.count, options.format.label))
-                    .font(.headline)
+                    .font(.app(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
@@ -507,11 +507,13 @@ struct ReelStudioView: View {
     }
 }
 
-/// 書き出し後のシェア画面。いちばん下に、鏡へまっすぐ戻るボタンを置く。
+/// 書き出し後の画面。いちばん下に、鏡へまっすぐ戻るボタンを置く。
+/// 共有ボタンは、設定でオンにしたときだけ出す（既定は「できました」と写真への保存だけ。シェアをあおらない）。
 private struct ExportedReelSheet: View {
     let reel: ReelStudioView.ExportedReel
     let onBackToMirror: () -> Void
     @State private var savedToPhotos: Bool?
+    @AppStorage(Prefs.Key.showShare) private var showShare = false
 
     private var sizeText: String {
         ByteCountFormatter.string(fromByteCount: Int64(reel.bytes), countStyle: .file)
@@ -523,20 +525,22 @@ private struct ExportedReelSheet: View {
                 .font(.system(size: 40))
                 .foregroundStyle(Theme.accent)
             Text(L("できました"))
-                .font(.title2.bold())
+                .font(.app(.title2, .bold))
             Text(L("%d コマ・%@", reel.frameCount, sizeText))
-                .font(.subheadline.monospacedDigit())
+                .font(.app(.subheadline).monospacedDigit())
                 .foregroundStyle(.secondary)
                 .padding(.bottom, 4)
 
-            ShareLink(item: reel.url) {
-                Label(L("シェアする"), systemImage: "square.and.arrow.up")
-                    .font(.headline)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, 6)
+            if showShare {
+                ShareLink(item: reel.url) {
+                    Label(L("シェアする"), systemImage: "square.and.arrow.up")
+                        .font(.app(.headline))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, 6)
+                }
+                .buttonStyle(.borderedProminent)
+                .buttonBorderShape(.capsule)
             }
-            .buttonStyle(.borderedProminent)
-            .buttonBorderShape(.capsule)
 
             Button {
                 Task { savedToPhotos = await PhotoAlbum.save(fileURL: reel.url, isVideo: reel.isVideo) }
@@ -551,7 +555,7 @@ private struct ExportedReelSheet: View {
 
             Button(action: onBackToMirror) {
                 Label(L("鏡にもどる"), systemImage: "arrow.uturn.backward")
-                    .font(.headline)
+                    .font(.app(.headline))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
@@ -560,7 +564,7 @@ private struct ExportedReelSheet: View {
             .tint(.white)
 
             Text(L("このリールは一覧の「これまでのリール」にも残っています。"))
-                .font(.footnote)
+                .font(.app(.footnote))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
         }
@@ -590,7 +594,7 @@ private struct TileGrid<Item: Identifiable & Equatable>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
-                .font(.caption.weight(.semibold))
+                .font(.app(.caption, .semibold))
                 .foregroundStyle(.secondary)
             LazyVGrid(columns: columns, spacing: 12) {
                 ForEach(items) { item in
@@ -620,7 +624,7 @@ private struct TileGrid<Item: Identifiable & Equatable>: View {
                                         .strokeBorder(selected ? Theme.paper : .clear, lineWidth: 3)
                                 }
                             Text(label(item))
-                                .font(.system(size: 13, weight: selected ? .heavy : .semibold, design: .rounded))
+                                .font(.app(size: 13, selected ? .heavy : .semibold))
                                 .foregroundStyle(selected ? Theme.paper : .white)
                                 .lineLimit(1)
                                 .minimumScaleFactor(0.75)

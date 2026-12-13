@@ -12,7 +12,7 @@
 
 2. この規約は、App Store を通じて本アプリを入手したときに適用される使用許諾契約に加えて適用されます。両者の内容が異なる場合、自動撮影機能とそれによって撮影された画像の扱いについては、この規約が優先します。
 
-3. 本アプリの自動撮影機能は、利用者がこの規約に同意した場合に限り使えます。利用者は、同意の画面でチェックを入れて同意のボタンを押すことにより、この規約の内容に同意し、これを本アプリの利用に関する契約の内容とすることに合意します。
+3. 本アプリは、利用者がこの規約を最後まで読み、同意した場合に限り使えます（自動撮影を使わず鏡として使う場合を含みます）。利用者は、同意の画面でチェックを入れてはじめるボタンを押すことにより、この規約の内容に同意し、これを本アプリの利用に関する契約の内容とすることに合意します。
 
 4. 利用者が未成年の場合は、親権者などの法定代理人の同意を得たうえで同意してください。
 
@@ -96,7 +96,7 @@ Effective December 10, 2026 (version 1)
 
 1.2 These terms apply in addition to the license agreement that applies when you obtain the app through the App Store. Where the two differ, these terms prevail with respect to auto capture and the images it captures.
 
-1.3 You may use the app's auto capture only if you agree to these terms. By checking the box and tapping the agree button on the consent screen, you agree to these terms and agree that they form the contract for your use of the app.
+1.3 You may use the app only if you read these terms to the end and agree to them, including when you use it only as a mirror without auto capture. By checking the box and tapping the start button on the consent screen, you agree to these terms and agree that they form the contract for your use of the app.
 
 1.4 If you are a minor, get the consent of a parent or legal guardian before you agree.
 
