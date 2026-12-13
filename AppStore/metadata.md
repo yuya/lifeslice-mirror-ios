@@ -18,7 +18,7 @@ App Store Connect の欄の順に並べています。日本語と英語（U.S.�
 | 輸出コンプライアンス | 暗号化なし（Info.plist に ITSAppUsesNonExemptEncryption = NO 済み） |
 | サポート URL | 要用意（例: GitHub Pages のページか、リポジトリの Issues） |
 | 利用規約（EULA） | App Store Connect の EULA は **Apple 標準のまま**にする（カスタム EULA にすると Apple が求める最低限の条項を全部入れる必要があるため）。`AppStore/terms.md` は Web ページに置き、説明文にリンクを書く。アプリ内の規約は標準 EULA に加えて適用される（第1条2項） |
-| プライバシーポリシー URL | 要用意（下の「プライバシーポリシー」を GitHub Pages などに置く） |
+| プライバシーポリシー URL | https://yuya.github.io/lifeslice-mirror/ （アプリの設定画面からも開けます。下の「プライバシーポリシー」の文に差し替えてから申請する） |
 
 ---
 
@@ -31,7 +31,7 @@ LifeSlice Mirror
 鏡を見るたび、素の自分がたまる
 
 ### プロモーションテキスト（170）
-ただの鏡として使うだけ。手が止まった瞬間の前後から、気を抜いた1コマをこっそり残します。たまった顔は、ぱらぱら動くGIFやMP4に。
+ただの鏡として使うだけ。手が止まった瞬間の前後から、気を抜いた1コマを自動で残します。たまった顔は、ぱらぱら動くGIFやMP4に。
 
 ### 説明（4000）
 LifeSlice Mirror は、いつもの鏡のように使うだけで、ふだんの自分の顔が少しずつたまっていくアプリです。
@@ -191,6 +191,6 @@ Effective: December 2026
 
 ## スクリーンショット
 
-- `python3 AppStore/make_screenshots.py` で 6.9 インチ（1320 x 2868）を日英ぶん作れます。
+- `python3 AppStore/make_screenshots.py` で、必須の中サイズ（1206 x 2622）と大サイズ（1320 x 2868）を日英ぶん作れます。App Store Connect には少なくとも中サイズを入れます。
 - 元のスクショは `AppStore/source/` に置きます（1-mirror.png, 2-pause.png, 3-slice.png, 4-reel.png）。顔が写るので、このフォルダと出力先の `AppStore/screenshots/` は git に入れない設定にしてあります。
 - アプリアイコン（1024）は `App/Assets.xcassets/AppIcon.appiconset/icon-1024.png` がそのまま使えます。
