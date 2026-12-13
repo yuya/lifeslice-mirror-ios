@@ -213,6 +213,8 @@ struct RecordingBadge: View {
 /// 軽い過失の場合だけ上限を設け、そのことを条文で明記している（8 条 3 項）。
 enum Terms {
     static let version = "1"
+    /// 公開しているプライバシーポリシーのページ（App Store Connect に入れる URL と同じ）。
+    static let privacyPolicyURL = URL(string: "https://yuya.github.io/lifeslice-mirror/")!
 
     struct Article: Identifiable {
         let title: String

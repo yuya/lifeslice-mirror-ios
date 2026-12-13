@@ -236,8 +236,9 @@ struct SettingsView: View {
 
                 Section {
                     Button(L("利用規約を読む")) { showTerms = true }
+                    Link(L("プライバシーポリシーを読む"), destination: Terms.privacyPolicyURL)
                 } header: {
-                    Text(L("利用規約"))
+                    Text(L("利用規約とプライバシー"))
                 } footer: {
                     Text(consented
                          ? L("第 %@ 版（%@）に同意しています。", Terms.version, Terms.effective)
