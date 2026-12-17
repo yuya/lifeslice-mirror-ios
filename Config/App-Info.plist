@@ -16,14 +16,10 @@
 	<!-- App Group の名前。entitlements と同じ式から作るので、Bundle ID を手で変えてもずれない -->
 	<key>LSAppGroupIdentifier</key>
 	<string>$(LS_APP_GROUP)</string>
-	<!-- アプリ全体の書体（Jost, SIL OFL。ライセンスは App/Jost-OFL.txt）。AppFont.register() でも登録する -->
+	<!-- アプリ全体の書体（Archivo Narrow Bold, SIL OFL。ライセンスは App/ArchivoNarrow-OFL.txt）。AppFont.register() でも登録する -->
 	<key>UIAppFonts</key>
 	<array>
-		<string>Jost-Regular.ttf</string>
-		<string>Jost-Medium.ttf</string>
-		<string>Jost-SemiBold.ttf</string>
-		<string>Jost-Bold.ttf</string>
-		<string>Jost-ExtraBold.ttf</string>
+		<string>ArchivoNarrow-Bold.ttf</string>
 	</array>
 </dict>
 </plist>

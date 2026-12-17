@@ -50,8 +50,8 @@ swift = ->(dir) { refs.select { |k, _| k.start_with?("#{dir}/") && k.end_with?('
 
 app.add_file_references(swift['App'] + swift['Shared'] + swift['Camera'] + swift['Store'] + swift['Reel'] + swift['Views'])
 # Symbols.xcassets はコントロール用のカスタムシンボル。アプリ本体とウィジェットの両方に入れる。
-# アプリ全体の書体（Jost の 5 つの太さ）。ウィジェットとロック中の鏡にも入れる
-fonts = %w[Regular Medium SemiBold Bold ExtraBold].map { |w| refs["App/Jost-#{w}.ttf"] }
+# アプリ全体の書体（Archivo Narrow Bold）。ウィジェットとロック中の鏡にも入れる
+fonts = [refs['App/ArchivoNarrow-Bold.ttf']]
 app.add_resources([refs['App/Assets.xcassets'], refs['Shared/Symbols.xcassets'], refs['App/PrivacyInfo.xcprivacy']] + fonts)
 
 widgets.add_file_references(swift['Widgets'] + swift['Shared'])

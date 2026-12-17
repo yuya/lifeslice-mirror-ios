@@ -2,12 +2,14 @@ import CoreText
 import SwiftUI
 import UIKit
 
-/// アプリ全体の書体。Futura 系の幾何学的なサンセリフ Jost（SIL OFL。ライセンスは App/Jost-OFL.txt）。
-/// ホーム画面の鏡文字アイコンと同じ書体で、画面の名前や数字、ボタンまでそろえる。
-/// Jost には日本語の字がないので、日本語はシステムの書体（ヒラギノ角ゴ）で出る。
+/// アプリ全体の書体。幅の狭いソリッドなサンセリフ Archivo Narrow の Bold ひとつだけを使う
+/// （SIL OFL。ライセンスは App/ArchivoNarrow-OFL.txt）。画面の名前や数字、ボタン、本文までそろえる。
+/// 太さの指定（.semibold など）は受け取るが、どれも Bold で出す。強弱は大きさと色でつける。
+/// Archivo Narrow には日本語の字がないので、日本語はシステムの書体（ヒラギノ角ゴ）で出る。
 /// 文字の大きさは Dynamic Type に合わせて伸び縮みする（relativeTo）。
 enum AppFont {
-    static let files = ["Jost-Regular", "Jost-Medium", "Jost-SemiBold", "Jost-Bold", "Jost-ExtraBold"]
+    static let fontName = "ArchivoNarrow-Bold"
+    static let files = [fontName]
 
     /// 書体を登録する。Info.plist の UIAppFonts でも登録しているが、読み込みに失敗すると
     /// 丸いシステム書体に黙って戻ってしまうので、起動時にここでも確実に登録しておく。
@@ -19,16 +21,8 @@ enum AppFont {
         }
     }
 
-    /// 太さに合う書体の名前（PostScript 名）。
-    static func name(for weight: Font.Weight) -> String {
-        switch weight {
-        case .medium: return "Jost-Medium"
-        case .semibold: return "Jost-SemiBold"
-        case .bold: return "Jost-Bold"
-        case .heavy, .black: return "Jost-ExtraBold"
-        default: return "Jost-Regular"
-        }
-    }
+    /// 書体の名前（PostScript 名）。太さによらず Archivo Narrow Bold。
+    static func name(for weight: Font.Weight) -> String { fontName }
 
     /// 文字の種類ごとの標準の大きさ（Dynamic Type が標準のとき）。
     static func size(of style: Font.TextStyle) -> CGFloat {
@@ -53,16 +47,16 @@ enum AppFont {
             guard let font = UIFont(name: name, size: size) else { return nil }
             return UIFontMetrics(forTextStyle: style).scaledFont(for: font)
         }
-        if let title = scaled("Jost-SemiBold", 17, .headline) {
+        if let title = scaled(fontName, 17, .headline) {
             UINavigationBar.appearance().titleTextAttributes = [.font: title]
         }
-        if let large = scaled("Jost-Bold", 34, .largeTitle) {
+        if let large = scaled(fontName, 34, .largeTitle) {
             UINavigationBar.appearance().largeTitleTextAttributes = [.font: large]
         }
-        if let segment = scaled("Jost-Medium", 13, .footnote) {
+        if let segment = scaled(fontName, 13, .footnote) {
             UISegmentedControl.appearance().setTitleTextAttributes([.font: segment], for: .normal)
         }
-        if let selected = scaled("Jost-SemiBold", 13, .footnote) {
+        if let selected = scaled(fontName, 13, .footnote) {
             UISegmentedControl.appearance().setTitleTextAttributes([.font: selected], for: .selected)
         }
     }

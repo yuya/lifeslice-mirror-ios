@@ -11,7 +11,7 @@ struct LifeSliceMirrorApp: App {
     init() {
         // アプリスイッチャーのサムネイルに顔を残さない
         PrivacyShield.install()
-        // アプリ全体の書体（Jost）を登録し、UIKit の部品にも当てる
+        // アプリ全体の書体（Archivo Narrow Bold）を登録し、UIKit の部品にも当てる
         AppFont.register()
         AppFont.applyToUIKit()
     }
