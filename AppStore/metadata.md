@@ -16,9 +16,9 @@ App Store Connect の欄の順に並べています。日本語と英語（U.S.�
 | 著作権 | 2026 Yuya Hashimoto |
 | App のプライバシー | 「データの収集なし」（Data Not Collected）。トラッキングなし |
 | 輸出コンプライアンス | 暗号化なし（Info.plist に ITSAppUsesNonExemptEncryption = NO 済み） |
-| サポート URL | https://yuya.github.io/lifeslice-mirror/ （アプリのトップページ。問い合わせ先を載せる） |
+| サポート URL | https://yuya.im/lifeslice-mirror/ （アプリのトップページ。問い合わせ先を載せる） |
 | 利用規約（EULA） | App Store Connect の EULA は **Apple 標準のまま**にする（カスタム EULA にすると Apple が求める最低限の条項を全部入れる必要があるため）。`AppStore/terms.md` は Web ページに置き、説明文にリンクを書く。アプリ内の規約は標準 EULA に加えて適用される（第1条2項） |
-| プライバシーポリシー URL | https://yuya.github.io/lifeslice-mirror/privacy/ （アプリの設定画面からも開けます。下の「プライバシーポリシー」の文に差し替えてから申請する） |
+| プライバシーポリシー URL | https://yuya.im/lifeslice-mirror/privacy/ （アプリの設定画面からも開けます。下の「プライバシーポリシー」の文に差し替えてから申請する） |
 
 ---
 
