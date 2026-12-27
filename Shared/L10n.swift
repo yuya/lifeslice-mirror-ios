@@ -305,6 +305,8 @@ enum L10n {
         "全文を読む": "Read terms",
         "利用規約": "Terms of Use",
         "利用規約を読む": "Read the Terms of Use",
+        "プライバシーポリシーを読む": "Read the Privacy Policy",
+        "利用規約とプライバシー": "Terms and Privacy",
         "制定日 %@（第 %@ 版）": "Effective %@ (version %@)",
         "第 %@ 版（%@）に同意しています。": "You agreed to version %@ (%@).",
         "第 %@ 版（%@）。自動撮影を使うときに同意をお願いしています。": "Version %@ (%@). You are asked to agree when you turn on auto capture.",

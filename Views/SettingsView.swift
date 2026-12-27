@@ -1,5 +1,6 @@
 import SwiftUI
 import UIKit
+import SafariServices
 
 struct SettingsView: View {
     @EnvironmentObject private var director: SliceDirector
@@ -25,6 +26,7 @@ struct SettingsView: View {
     @State private var showConsent = false
     @ObservedObject private var captureGuard = CaptureGuard.shared
     @State private var showTerms = false
+    @State private var showPrivacy = false
     @State private var confirmWithdraw = false
     @AppStorage(Prefs.Key.showShare) private var showShare = false
 
@@ -236,8 +238,9 @@ struct SettingsView: View {
 
                 Section {
                     Button(L("利用規約を読む")) { showTerms = true }
+                    Button(L("プライバシーポリシーを読む")) { showPrivacy = true }
                 } header: {
-                    Text(L("利用規約"))
+                    Text(L("利用規約とプライバシー"))
                 } footer: {
                     Text(consented
                          ? L("第 %@ 版（%@）に同意しています。", Terms.version, Terms.effective)
@@ -303,6 +306,10 @@ struct SettingsView: View {
                 Text(L("取り消すと、もう一度同意するまで鏡も使えなくなります。自動撮影もオフになります。これまでのスライスとリールは残ります。"))
             }
             .sheet(isPresented: $showTerms) { TermsView() }
+            .sheet(isPresented: $showPrivacy) {
+                SafariView(url: Terms.privacyPolicyURL)
+                    .ignoresSafeArea()
+            }
             .sheet(isPresented: $showConsent) {
                 ConsentView(startChecked: consented, startOn: slicing) { agreed, turnOn in
                     if agreed {
@@ -376,4 +383,16 @@ private struct AppIconPicker: View {
         }
         .padding(.vertical, 6)
     }
+}
+
+/// Web ページをアプリの中で開く（Safari の画面をシートで出す）。
+/// 中身はアプリから見えず、閲覧の情報もアプリには渡らない。
+struct SafariView: UIViewControllerRepresentable {
+    let url: URL
+
+    func makeUIViewController(context: Context) -> SFSafariViewController {
+        SFSafariViewController(url: url)
+    }
+
+    func updateUIViewController(_ controller: SFSafariViewController, context: Context) {}
 }

@@ -1,26 +1,34 @@
 #!/usr/bin/env python3
-"""App Store 用のスクリーンショットを作る（6.9 インチ: 1320 x 2868）。
+"""App Store 用のスクリーンショットを作る。
+
+2 つのサイズを作る:
+  medium: 1206 x 2622（Dynamic Island 付き iPhone の中サイズ。App Store Connect で必須）
+  large:  1320 x 2868（大サイズ。入れなくても中サイズから縮小されて使われる）
 
 使い方:
   pip install pillow
   python3 AppStore/make_screenshots.py
 入力は AppStore/source/ のスクショ（iPhone で撮ったそのまま）。
 差し替えたいときは同じ名前で置き換えるか、SHOTS の表を書き換える。
-出力は AppStore/screenshots/ja/ と AppStore/screenshots/en/。
+出力は AppStore/screenshots/<medium|large>/<ja|en>/。
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 
 HERE = Path(__file__).resolve().parent
-W, H = 1320, 2868
+W, H = 1320, 2868  # 描く大きさ（large と同じ）
+SIZES = {
+    "medium": (1206, 2622),  # 必須
+    "large": (1320, 2868),
+}
 PAPER = (245, 240, 230)
 INK = (23, 22, 20)
 ACCENT = (240, 92, 61)
 
 # (元画像, 日本語の見出し, 日本語の小見出し, 英語の見出し, 英語の小見出し)
 SHOTS = [
-    ("1-mirror.png", "鏡を見るだけで、\n不意打ちの1コマがたまる", "止まった瞬間の前後から、こっそり1枚",
-     "Just use the mirror.\nCandid frames pile up.", "One surprise frame from around your still moment"),
+    ("1-mirror.png", "鏡を見るだけで、\n不意打ちの1コマがたまる", "止まった瞬間の前後から、自動で1枚",
+     "Just use the mirror.\nCandid frames pile up.", "Auto capture keeps one frame from a still moment"),
     ("2-pause.png", "タップで止めて、\nじっくり見る", "止めたまま拡大して、細かいところまで",
      "Tap to freeze,\nthen take a closer look", "Pinch to zoom into the paused mirror"),
     ("3-slice.png", "見返すと、\nちょっと笑える自分", "ブレても目をつぶっても、それが味",
@@ -55,7 +63,7 @@ def rounded(im, radius):
     return out
 
 
-def make(src, title, sub, out):
+def make(src, title, sub):
     canvas = Image.new("RGB", (W, H), PAPER)
     d = ImageDraw.Draw(canvas)
 
@@ -79,6 +87,12 @@ def make(src, title, sub, out):
     framed = rounded(shot, 104)
     canvas.paste(framed, (x, y), framed)
 
+    return canvas
+
+
+def save(canvas, out, size):
+    if canvas.size != size:
+        canvas = canvas.resize(size, Image.LANCZOS)
     out.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(out, optimize=True)
 
@@ -89,8 +103,10 @@ def main():
         if not src.exists():
             print("skip (no source):", name)
             continue
-        make(src, ja_t, ja_s, HERE / "screenshots" / "ja" / f"{i:02d}.png")
-        make(src, en_t, en_s, HERE / "screenshots" / "en" / f"{i:02d}.png")
+        for lang, title, sub in (("ja", ja_t, ja_s), ("en", en_t, en_s)):
+            canvas = make(src, title, sub)
+            for label, size in SIZES.items():
+                save(canvas, HERE / "screenshots" / label / lang / f"{i:02d}.png", size)
         print("made", name)
 
 
