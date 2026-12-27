@@ -214,7 +214,7 @@ struct RecordingBadge: View {
 enum Terms {
     static let version = "1"
     /// 公開しているプライバシーポリシーのページ（App Store Connect に入れる URL と同じ）。
-    static let privacyPolicyURL = URL(string: "https://yuya.im/lifeslice-mirror/")!
+    static let privacyPolicyURL = URL(string: "https://yuya.github.io/lifeslice-mirror/privacy/")!
 
     struct Article: Identifiable {
         let title: String
