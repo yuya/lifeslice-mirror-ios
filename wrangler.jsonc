@@ -1,7 +1,0 @@
-{
-  // lifeslice-mirror.yuya.im で配信する Web ページ（トップとプライバシーポリシー）。
-  // Cloudflare の Worker「lifeslice-mirror」がこのリポジトリの main から web/ をそのまま配信する。
-  "name": "lifeslice-mirror",
-  "compatibility_date": "2026-12-01",
-  "assets": { "directory": "./web" }
-}
